@@ -195,7 +195,10 @@ th{font-size:14px;color:var(--mut);font-weight:600}
    إذا تركتها null يعمل الموقع في «الوضع التجريبي المحلي»: كل الأدوار
    تتزامن بين تبويبات نفس المتصفح فقط (للتجربة قبل الربط).
    ================================================================ */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  projectId: "souq-al-asila",
+  databaseURL: "https://souq-al-asila-default-rtdb.europe-west1.firebasedatabase.app"
+};
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
