@@ -1,0 +1,54 @@
+# نشر الموقع على Cloudflare Pages تلقائيًا
+# - كل دفع على main  ← النشر الرسمي على souq-al-asila.pages.dev
+# - كل دفع على فرع ثاني ← معاينة على <اسم-الفرع>.souq-al-asila.pages.dev
+# يحتاج سرًّا واحدًا في GitHub: CLOUDFLARE_API_TOKEN (صلاحية Cloudflare Pages: Edit)
+name: نشر الموقع
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['worker/**', '**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CF_ACCOUNT_ID: 5972b343736421e04a9065222ea298f8
+  PROJECT: souq-al-asila
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: فحص قبل النشر
+        id: chk
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::ما فيه CLOUDFLARE_API_TOKEN في أسرار المستودع، تم تخطي النشر."
+            echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # حماية الموقع الرسمي: لا ننشر على main ومفاتيح Firebase فاضية (الموقع بيشتغل محليًا فقط)
+          if [ "$GITHUB_REF_NAME" = "main" ] && grep -Eq 'apiKey: *""' index.html; then
+            echo "::error::apiKey في FIREBASE_CONFIG فاضي. أضف مفاتيح Firebase قبل النشر الرسمي."
+            exit 1
+          fi
+          # فحص صياغة كود الصفحة
+          python3 - <<'PY'
+          import re,subprocess,sys
+          h=open('index.html',encoding='utf8').read()
+          open('/tmp/c.js','w',encoding='utf8').write(re.findall(r'<script>(.*?)</script>',h,re.S)[-1])
+          sys.exit(subprocess.call(['node','--check','/tmp/c.js']))
+          PY
+      - name: تجهيز الملفات
+        if: steps.chk.outputs.skip != '1'
+        run: mkdir -p public && cp index.html public/
+      - name: النشر
+        if: steps.chk.outputs.skip != '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CF_ACCOUNT_ID }}
+          command: pages deploy public --project-name=${{ env.PROJECT }} --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }} --commit-dirty=true
