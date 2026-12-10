@@ -2,15 +2,47 @@
 // - POST /check  : يحكم على كلمات «بنك الكلمات» بالذكاء الاصطناعي (Workers AI، ربط باسم AI)
 // - POST /media  : يرفع مقطعًا (حتى 25 ميجا) إلى KV (ربط باسم MEDIA) ويعيد رابطه
 // - GET  /media/<id> : يعرض المقطع، ويدعم طلبات Range لتشغيل الفيديو
+// /check و /media (POST) للمقدّم فقط: يلزم ترويسة Authorization: Bearer <Firebase ID token> لحساب Google
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MAX = 25 * 1024 * 1024;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type,Range',
+  'Access-Control-Allow-Headers': 'Content-Type,Range,Authorization',
   'Access-Control-Expose-Headers': 'Content-Length,Content-Range,Accept-Ranges',
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
+
+const PROJECT = 'souq-al-asila';
+const TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let jwks = null, jwksAt = 0;
+const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function keys() {
+  if (!jwks || Date.now() - jwksAt > 3600e3) { const r = await fetch(JWKS_URL); jwks = (await r.json()).keys || []; jwksAt = Date.now(); }
+  return jwks;
+}
+// يتحقق من توكن Firebase ويعيد بياناته إذا كان صالحًا ولحساب Google، وإلا null
+async function verify(req) {
+  const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(.+)$/i);
+  if (!m) return null;
+  const parts = m[1].split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const head = JSON.parse(new TextDecoder().decode(b64u(parts[0])));
+    const p = JSON.parse(new TextDecoder().decode(b64u(parts[1])));
+    if (head.alg !== 'RS256') return null;
+    let jwk = (await keys()).find((k) => k.kid === head.kid);
+    if (!jwk) { jwksAt = 0; jwk = (await keys()).find((k) => k.kid === head.kid); }
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+    const now = Math.floor(Date.now() / 1000);
+    if (!ok || p.aud !== PROJECT || p.iss !== 'https://securetoken.google.com/' + PROJECT || !p.sub || p.exp < now || p.iat > now + 300) return null;
+    if (!p.firebase || p.firebase.sign_in_provider !== 'google.com') return null;
+    return p;
+  } catch (e) { return null; }
+}
 
 async function judge(env, words) {
   const prompt =
@@ -43,6 +75,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(req.url);
     try {
+      if (req.method === 'POST' && (url.pathname === '/check' || url.pathname === '/media') && !(await verify(req))) return json({ error: 'unauthorized' }, 401);
       if (url.pathname === '/check' && req.method === 'POST') {
         const body = await req.json();
         const words = [...new Set((body.words || []).map((w) => String(w).trim().slice(0, 30)).filter(Boolean))].slice(0, 300);
@@ -52,11 +85,13 @@ export default {
         return json({ results });
       }
       if (url.pathname === '/media' && req.method === 'POST') {
+        const ctype = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+        if (!TYPES.includes(ctype)) return json({ error: 'bad_type' }, 415);
         if ((+req.headers.get('content-length') || 0) > MAX) return json({ error: 'too_big' }, 413);
         const buf = await req.arrayBuffer();
         if (!buf.byteLength || buf.byteLength > MAX) return json({ error: 'too_big' }, 413);
         const key = crypto.randomUUID();
-        await env.MEDIA.put(key, buf, { metadata: { type: req.headers.get('content-type') || 'video/mp4' }, expirationTtl: 60 * 60 * 24 * 120 });
+        await env.MEDIA.put(key, buf, { metadata: { type: ctype }, expirationTtl: 60 * 60 * 24 * 120 });
         return json({ url: url.origin + '/media/' + key });
       }
       if (url.pathname.startsWith('/media/') && req.method === 'GET') {

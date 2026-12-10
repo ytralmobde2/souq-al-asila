@@ -72,3 +72,18 @@
 - الرابط: `https://souq-api.almobdeytr.workers.dev`، وكوده في `worker/worker.js`.
 - الربطان المطلوبان في إعدادات الـ Worker: `AI` (Workers AI) و`MEDIA` (KV باسم souq-media).
 - `POST /check` يحكم على الكلمات، و`POST /media` يرفع مقطعًا، و`GET /media/<id>` يعرضه.
+
+## المرحلة ١: الأمان والهوية (ديسمبر ٢٠٢٦)
+- المقدّم يدخل بحساب Google، والجلسة تُسجَّل باسمه (`souq/{code}/meta`). شاشة العرض والجوالات تدخل دخولًا مجهولًا تلقائيًا.
+- الحالة الكاملة (فيها الإجابات) صارت في `souqPriv/{code}/host` ولا يقرؤها إلا صاحب الجلسة. المسار العام `pub` ما فيه إجابة قبل كشفها.
+- قفل جهاز واحد للتحكم (`ctrl`): فتح الجلسة من جهاز ثاني يعرض «نقل التحكم»، والجهاز القديم يصير للعرض فقط.
+- لكل فريق رمز دخول من ٤ خانات، والمقدّم يشوف الجوالات المربوطة ويفصلها، ومعه خيار «موافقة المقدّم على كل جوال».
+- souq-api يرفض `/check` ورفع `/media` بدون توكن Google صالح، ويقبل أنواع الصور والفيديو فقط.
+- قواعد قاعدة البيانات في `database.rules.json`.
+
+### خطوات النشر (مرة واحدة، وكلها مع بعض، وليس أثناء مسابقة)
+1. Firebase ← Authentication ← Sign-in method: فعّل Google و Anonymous.
+2. Authentication ← Settings ← Authorized domains: أضف `souq-al-asila.pages.dev`.
+3. Project settings ← Your apps ← أضف Web app، وانسخ `apiKey` و `appId` إلى `FIREBASE_CONFIG` في `index.html`.
+4. خذ نسخة احتياطية من Realtime Database (Export JSON)، ثم انشر `database.rules.json` في تبويب Rules.
+5. انشر `worker/worker.js` على souq-api، ثم ارفع `index.html` على Cloudflare Pages.

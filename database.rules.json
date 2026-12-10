@@ -1,0 +1,89 @@
+{
+  "rules": {
+    "souq": {
+      "$code": {
+        "meta": {
+          ".read": "auth != null",
+          ".write": "!data.exists() && auth != null && auth.token.firebase.sign_in_provider == 'google.com' && newData.child('ownerUid').val() == auth.uid",
+          ".validate": "newData.hasChildren(['ownerUid','createdAt']) && $code.matches(/^[0-9]{4,8}$/)"
+        },
+        "ctrl": {
+          ".read": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          ".validate": "newData.hasChildren(['deviceId','since','beat'])"
+        },
+        "cfg": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()"
+        },
+        "pub": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() && newData.child('d').val() == root.child('souq/' + $code + '/ctrl/deviceId').val()",
+          ".validate": "newData.hasChildren(['d','s']) && newData.child('s').isString() && newData.child('s').val().length < 400000"
+        },
+        "members": {
+          ".read": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid",
+            ".write": "auth != null && (auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() || (auth.uid == $uid && !root.child('souq/' + $code + '/banned/' + $uid).exists()))",
+            ".validate": "!newData.exists() || auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() || (newData.hasChildren(['t','k','at']) && root.child('souqPriv/' + $code + '/codes/' + newData.child('k').val()).val() == newData.child('t').val() && newData.child('at').val() == now)",
+            "ok": {
+              ".validate": "auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() || newData.val() == false"
+            }
+          }
+        },
+        "banned": {
+          ".read": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()"
+        },
+        "online": {
+          ".read": "auth != null",
+          "$t": {
+            ".write": "auth != null && root.child('souq/' + $code + '/members/' + auth.uid + '/t').val() == $t"
+          }
+        },
+        "to": {
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          "$t": {
+            ".read": "auth != null && (auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() || root.child('souq/' + $code + '/members/' + auth.uid + '/t').val() == $t)"
+          }
+        },
+        "buzz": {
+          ".read": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+          "$r": {
+            "$id": {
+              ".write": "auth != null && !data.exists() && root.child('souq/' + $code + '/members/' + auth.uid + '/t').val() == newData.child('t').val() && (root.child('souq/' + $code + '/cfg/approval').val() != true || root.child('souq/' + $code + '/members/' + auth.uid + '/ok').val() == true)",
+              ".validate": "newData.hasChildren(['t','at','uid']) && newData.child('uid').val() == auth.uid && newData.child('at').val() == now"
+            }
+          }
+        },
+        "$sub": {
+          ".read": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() && ($sub == 'ans' || $sub == 'ord' || $sub == 'num' || $sub == 'wb' || $sub == 'wl')",
+          ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val() && ($sub == 'ans' || $sub == 'ord' || $sub == 'num' || $sub == 'wb' || $sub == 'wl' || $sub == 'host')",
+          "$r": {
+            "$t": {
+              ".read": "auth != null && root.child('souq/' + $code + '/members/' + auth.uid + '/t').val() == $t && ($sub == 'wb' || $sub == 'wl')",
+              ".write": "auth != null && ($sub == 'ans' || $sub == 'ord' || $sub == 'num' || $sub == 'wb' || $sub == 'wl') && root.child('souq/' + $code + '/members/' + auth.uid + '/t').val() == $t && (root.child('souq/' + $code + '/cfg/approval').val() != true || root.child('souq/' + $code + '/members/' + auth.uid + '/ok').val() == true) && (($sub != 'ord' && $sub != 'num') || !data.exists())",
+              ".validate": "($sub != 'ans' && $sub != 'ord' && $sub != 'num') || newData.child('at').val() == now"
+            }
+          }
+        }
+      }
+    },
+    "souqPriv": {
+      "$code": {
+        ".read": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+        ".write": "auth != null && auth.uid == root.child('souq/' + $code + '/meta/ownerUid').val()",
+        "host": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['d','s']) && newData.child('d').val() == root.child('souq/' + $code + '/ctrl/deviceId').val())"
+        },
+        "codes": {
+          "$k": {
+            ".validate": "$k.matches(/^[A-Z0-9]{4}$/) && newData.isString() && newData.val().matches(/^t[0-9]$/)"
+          }
+        }
+      }
+    }
+  }
+}
