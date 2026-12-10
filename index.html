@@ -179,6 +179,10 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .pick{display:grid;gap:10px}.pick button{min-height:64px;font-size:22px;border-inline-start:10px solid var(--c);justify-content:flex-start}
 .land{max-width:560px;margin:auto;padding:32px 18px;display:grid;gap:16px}
 .land h1{font-size:44px}.land h1 b{color:var(--gold)}
+.mine{max-width:920px;margin:auto;padding:24px 16px 60px;display:grid;gap:16px}.mine h1{font-size:40px}.mine h1 b{color:var(--gold)}
+.mine .box{display:grid;gap:10px}.scard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--pan);display:grid;gap:6px}
+.scard .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.scard .top b{font-size:20px;flex:1 1 200px}.scard .cd{direction:ltr;font-weight:700;color:var(--gold)}
+.scard .row button,.scard .row a{min-height:40px;padding:4px 12px}.mfile{font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--pan2)}.mfile.bad{background:var(--red);color:#fff}.mfile.warn{background:var(--gold);color:var(--goldk)}
 /* ---------- الفقرات الجديدة ---------- */
 .hive{--hx:64px;display:flex;flex-direction:column;align-items:center;margin:10px auto}
 .hrow{display:flex;gap:6px}.hrow+.hrow{margin-top:calc(var(--hx)*-.22)}
@@ -463,6 +467,7 @@ function publish(){
       mode:G.mode||null,pts:S.teams.map((_,i)=>s.cnt[i]||0),game:G.mode?gamePub(s,G):null}}
   const j=JSON.stringify(p);if(j!==lastPub){lastPub=j;DB.write(base+'/pub',{d:DEV,s:j})}
   const h=JSON.stringify(S);if(h!==lastHost){lastHost=h;ls.set('souq-host-'+code,S);DB.write(`souqPriv/${code}/host`,{d:DEV,s:h})}
+  if(!READONLY)saveIndex()
 }
 function render(){keepFocus(renderNow)}
 function renderNow(){
@@ -726,7 +731,7 @@ function hostAct(a,d,el){
   else if(a==='copy'){const t=d.v;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('تم النسخ')).catch(()=>toast('انسخ الرابط يدويًا'));return}
   else if(a==='set'){openSet();return}
   else if(a==='closeOv'){$('#ov').classList.remove('on');return}
-  else if(a==='saveSet'){const was=!!S.cfg.approval;snap();saveSet();if(S.cfg.approval&&!was)Object.keys(MEM||{}).forEach(u=>DB.write(`${base}/members/${u}/ok`,true));syncCodes();syncCfg();$('#ov').classList.remove('on')}
+  else if(a==='saveSet'){const was=!!S.cfg.approval;snap();saveSet();saveTpl();saveIndex(true);setHead();if(S.cfg.approval&&!was)Object.keys(MEM||{}).forEach(u=>DB.write(`${base}/members/${u}/ok`,true));syncCodes();syncCfg();$('#ov').classList.remove('on')}
   else if(a==='newGame'){if(!armed){armed=true;el.textContent='متأكد؟ اضغط مرة ثانية';return}snap();saveSet();S.teams.forEach(t=>t.bal=S.start);S.st={};S.log=[];S.step=0;armed=false;closeAll();setT(30);
     DB.write(base+'/buzz',null);DB.write(base+'/ans',null);subBuzz();subAns();$('#ov').classList.remove('on')}
   render();
@@ -769,6 +774,8 @@ function openSet(){armed=false;const nT=S.teams.length;
   <label>الرصيد الابتدائي<input id="ss" type="number" value="${S.start}"></label><label>مضاعفات المزايدة<select id="si">${[50,100].map(v=>`<option ${v===S.inc?'selected':''}>${v}</option>`).join('')}</select></label></div>
   <div class="g">${[0,1,2,3,4,5].map(i=>`<label data-ti="${i}">اسم الفريق ${ORD[i]} ورصيده الحالي<input id="nm${i}" value="${esc(S.teams[i]?S.teams[i].name:NAMES[i])}"><input id="bl${i}" type="number" value="${S.teams[i]?S.teams[i].bal:S.start}"></label>`).join('')}</div>
   <h3>جوائز الفقرات البينية</h3><div class="g">${[0,1,2,3].map(i=>`<label>المركز ${ORD[i]}<input id="pz${i}" type="number" value="${S.prizes[i]}"></label>`).join('')}</div>
+  <h3>الجلسة والقالب</h3><div class="g"><label>اسم الجلسة<input id="sName" value="${esc(S.name||'')}" placeholder="مثل: مسابقة الخميس – الحلقة"></label><label>اسم القالب (الأسئلة والفقرات والبرنامج)<input id="tName" value="${esc(S.tplName||'')}" placeholder="مثل: قالب رمضان"></label></div>
+  <p class="note">الأسئلة ومحتوى الفقرات والبرنامج تنحفظ في القالب، وتقدر تستخدمه في جلسة جديدة من صفحة «جلساتي».</p>
   <h3>برنامج المسابقة</h3><p class="note">${progStarted()?'المسابقة بدأت: تقدر تعدّل أو تحذف العناصر اللي ما بدأت فقط، وتضيف عناصر في الآخر. ما فيه إعادة ترتيب أثناء المسابقة.':'اختر قالبًا جاهزًا بعدد العناصر، ثم عدّل الترتيب بالأسهم. كل عنصر سؤال مزاد أو فقرة، وله مضاعف لجوائزه.'}</p>
   ${progStarted()?'':`<div class="row"><label>عدد العناصر <input id="pgN" type="number" min="1" max="40" value="${S.prog.length}" style="width:90px"></label><button data-a="pgTpl" data-k="qs">قالب: سؤال ثم فقرة</button><button data-a="pgTpl" data-k="qqs">قالب: سؤالين ثم فقرة</button></div>`}
   <div id="pgedit"></div><div id="pgsum"></div>
@@ -787,7 +794,8 @@ function openSet(){armed=false;const nT=S.teams.length;
    <label>موافقة المقدّم على كل جوال قبل ما يلعب<select id="cfAppr"><option value="0" ${S.cfg.approval?'':'selected'}>لا (افتراضي)</option><option value="1" ${S.cfg.approval?'selected':''}>نعم</option></select></label>
    <label>التعادل في ترتيب الفقرة<select id="cfTie"><option value="share" ${S.cfg.tie==='share'?'selected':''}>المتعادلون ياخذون نفس المركز والجائزة</option><option value="manual" ${S.cfg.tie==='manual'?'selected':''}>المقدم يحسم التعادل يدويًا</option></select></label>
    <label>الكلمة المكررة بين فريقين<select id="cfWbDup"><option value="both" ${S.cfg.wbDup==='both'?'selected':''}>تُحسب للفريقين</option><option value="cancel" ${S.cfg.wbDup==='cancel'?'selected':''}>تُلغى عند الجميع</option></select></label></div>
-  <h3>محتوى الفقرات</h3><p class="note">كل عنصر هنا جولة. المحتوى المكتوب أمثلة تجريبية، استبدلوه بمحتواكم.</p><div id="cedit"></div>
+  <h3>محتوى الفقرات</h3><p class="note">كل عنصر هنا جولة. المحتوى المكتوب أمثلة تجريبية، استبدلوه بمحتواكم.</p>
+  <p class="res" style="font-size:15px">تنبيه: المقاطع والصور اللي ترفعونها هنا تنحذف تلقائيًا من خادم المسابقة بعد ${MEDIA_DAYS} يوم من رفعها. الروابط الخارجية (مثل يوتيوب) ما تتأثر. الملف القريب من الحذف أو المحذوف يظهر عليه تنبيه.</p><div id="cedit"></div>
   <div class="row" style="margin-top:16px"><button class="pri" data-a="saveSet">حفظ</button><button data-a="closeOv">إغلاق</button><button class="hot" data-a="newGame" style="margin-inline-start:auto">مسابقة جديدة (تصفير الأرصدة)</button></div></div>`;
   $('#ov').classList.add('on');
   const sync=()=>{const v=+$('#sn').value;document.querySelectorAll('[data-ti]').forEach(l=>l.style.display=+l.dataset.ti<v?'':'none')};$('#sn').onchange=sync;sync();
@@ -830,7 +838,7 @@ function drawContent(){const el=$('#cedit');if(!el)return;const D=cDraft;
   el.innerHTML=
    sec('vid','ركّز في الفيديو',D.vid.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
      <input id="cv${i}u" data-cf="vid.${i}.url" dir="ltr" placeholder="رابط المقطع: mp4 أو يوتيوب" value="${esc(r.url)}">
-     <label class="note">أو ارفع المقطع (حتى 25 ميجا): <input type="file" accept="video/*" data-up="vid.${i}.url"></label><span class="note" id="up-vid-${i}-url"></span>
+     <label class="note">أو ارفع المقطع (حتى 25 ميجا): <input type="file" accept="video/*" data-up="vid.${i}.url"></label><span class="note" id="up-vid-${i}-url"></span>${mediaBadge(r.url)}
      <input id="cv${i}q" data-cf="vid.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><input id="cv${i}a" data-cf="vid.${i}.a" placeholder="الإجابة الصحيحة" value="${esc(r.a)}">${del('vid',i)}</div>`),'إضافة مقطع')+
    sec('who','من أنا؟',D.who.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
      <input id="cw${i}n" data-cf="who.${i}.name" placeholder="اسم الشخصية" value="${esc(r.name)}">
@@ -839,18 +847,27 @@ function drawContent(){const el=$('#cedit');if(!el)return;const D=cDraft;
      <input id="co${i}q" data-cf="ord.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><span class="note">الخيارات الخمسة بترتيبها الصحيح:</span>
      ${[0,1,2,3,4].map(j=>`<input id="co${i}o${j}" data-cf="ord.${i}.o.${j}" placeholder="${j+1}" value="${esc((r.o||[])[j]||'')}">`).join('')}${del('ord',i)}</div>`),'إضافة سؤال ترتيب')+
    sec('img','الصورة المترابطة',D.img.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b><span class="note">الصور بترتيب كشفها (4 أو 5 صور). ارفع الصورة أو حط رابطها:</span>
-     ${[0,1,2,3,4].map(j=>`<div class="imgrow">${(r.imgs||[])[j]?`<img src="${esc(r.imgs[j])}" alt="">`:'<span class="ph0">'+(j+1)+'</span>'}<input id="ci${i}u${j}" data-cf="img.${i}.imgs.${j}" dir="ltr" placeholder="رابط الصورة ${j+1}" value="${esc((r.imgs||[])[j]||'')}"><input type="file" accept="image/*" data-up="img.${i}.imgs.${j}" aria-label="رفع الصورة ${j+1}"><span class="note" id="up-img-${i}-imgs-${j}"></span></div>`).join('')}
+     ${[0,1,2,3,4].map(j=>`<div class="imgrow">${(r.imgs||[])[j]?`<img src="${esc(r.imgs[j])}" alt="">`:'<span class="ph0">'+(j+1)+'</span>'}<input id="ci${i}u${j}" data-cf="img.${i}.imgs.${j}" dir="ltr" placeholder="رابط الصورة ${j+1}" value="${esc((r.imgs||[])[j]||'')}"><input type="file" accept="image/*" data-up="img.${i}.imgs.${j}" aria-label="رفع الصورة ${j+1}"><span class="note" id="up-img-${i}-imgs-${j}"></span>${mediaBadge((r.imgs||[])[j])}</div>`).join('')}
      <input id="ci${i}a" data-cf="img.${i}.a" placeholder="الإجابة: الرابط بين الصور أو الشخصية" value="${esc(r.a)}">${del('img',i)}</div>`),'إضافة جولة صور')+
    sec('num','أقرب رقم',D.num.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
-     <input id="cn${i}q" data-cf="num.${i}.q" placeholder="سؤال جوابه رقم" value="${esc(r.q)}"><input id="cn${i}n" data-cf="num.${i}.n" inputmode="decimal" placeholder="الرقم الصحيح" value="${esc(r.n)}">${del('num',i)}</div>`),'إضافة سؤال رقم');drawProgSum()}
+     <input id="cn${i}q" data-cf="num.${i}.q" placeholder="سؤال جوابه رقم" value="${esc(r.q)}"><input id="cn${i}n" data-cf="num.${i}.n" inputmode="decimal" placeholder="الرقم الصحيح" value="${esc(r.n)}">${del('num',i)}</div>`),'إضافة سؤال رقم');drawProgSum();checkMedia([...D.vid.map(r=>r.url),...D.img.flatMap(r=>r.imgs||[])])}
+/* عمر الملفات المرفوعة: تنحذف من الخادم بعد MEDIA_DAYS يوم */
+const MEDIA_DAYS=120,MEDIA_WARN=14,mediaGone={};
+const isOurMedia=u=>!!(API_BASE&&u&&String(u).startsWith(API_BASE.replace(/\/$/,'')+'/media/'));
+function mediaBadge(u){if(!isOurMedia(u))return'';if(mediaGone[u]===true)return'<span class="mfile bad">الملف انحذف من الخادم، ارفعه من جديد</span>';
+  const m=String(u).match(/[?&]up=(\d+)/);if(!m)return mediaGone[u]===false?'<span class="mfile">مرفوع (تاريخ الرفع غير معروف)</span>':'';
+  const left=Math.ceil((+m[1]+MEDIA_DAYS*864e5-Date.now())/864e5);
+  return left<=0?'<span class="mfile bad">انتهت مدة الملف</span>':left<=MEDIA_WARN?`<span class="mfile warn">ينحذف خلال ${left} يوم</span>`:`<span class="mfile">باقي ${left} يوم</span>`}
+function checkMedia(urls){urls.filter(u=>isOurMedia(u)&&!(u in mediaGone)).forEach(u=>{mediaGone[u]=null;
+  fetch(u,{headers:{Range:'bytes=0-0'}}).then(r=>{mediaGone[u]=r.status===404;drawContent()}).catch(()=>{})})}
 async function uploadMedia(el){const path=el.dataset.up,parts=path.split('.'),f=el.files&&el.files[0],sid='#up-'+parts.join('-'),st=$(sid);if(!f)return;
   const isImg=/^image\//.test(f.type);
   if(!API_BASE){toast('خادم الرفع غير مضبوط بعد');return}
   if(f.size>25*1024*1024){toast('حجم الملف أكبر من 25 ميجا');return}
   if(st)st.textContent='جاري الرفع…';
   try{const r=await fetch(API_BASE.replace(/\/$/,'')+'/media',{method:'POST',headers:{'Content-Type':f.type||'video/mp4','Authorization':'Bearer '+await DB.idToken()},body:f});const j=await r.json();if(!r.ok||!j.url)throw new Error(j.error||r.status);
-    let o=cDraft;for(let x=0;x<parts.length-1;x++)o=o[parts[x]];o[parts[parts.length-1]]=j.url+(isImg?'?t=img':'');drawContent();const s2=$(sid);if(s2)s2.textContent='تم الرفع ✓';}catch(e){if(st)st.textContent='تعذّر الرفع';toast('تعذّر رفع الملف')}}
-function saveSet(){const n=+$('#sn').value;S.start=+$('#ss').value||0;S.inc=+$('#si').value;
+    let o=cDraft;for(let x=0;x<parts.length-1;x++)o=o[parts[x]];o[parts[parts.length-1]]=j.url+'?'+(isImg?'t=img&':'')+'up='+Date.now();drawContent();const s2=$(sid);if(s2)s2.textContent='تم الرفع ✓';}catch(e){if(st)st.textContent='تعذّر الرفع';toast('تعذّر رفع الملف')}}
+function saveSet(){const n=+$('#sn').value;S.name=$('#sName').value.trim()||S.name||('جلسة '+code);S.tplName=$('#tName').value.trim()||S.tplName||S.name;S.start=+$('#ss').value||0;S.inc=+$('#si').value;
   S.teams=Array.from({length:n},(_,i)=>({name:$('#nm'+i).value.trim()||NAMES[i],bal:+$('#bl'+i).value||0}));
   S.prizes=[0,1,2,3].map(i=>+$('#pz'+i).value||0);
   const bmap={};bDraft.forEach((b,i)=>{if(b._o!=null)bmap[b._o]=i});
@@ -882,15 +899,103 @@ function goReadonly(){READONLY=true;clearInterval(beatT);
   const ov=document.createElement('div');ov.className='ov on';ov.style.zIndex=40;ov.innerHTML=`<div class="box" style="max-width:520px;margin-top:12vh"><h2 style="font-size:28px">انتقل التحكم إلى جهاز آخر</h2><p class="desc">هذي الشاشة صارت للعرض فقط، وأي تعديل منها ما ينحفظ.</p><div class="row"><button class="pri" data-a="takeBack">استرجاع التحكم لهذا الجهاز</button></div></div>`;document.body.appendChild(ov)}
 async function takeCtrl(){await DB.write(`${base}/ctrl`,{deviceId:DEV,since:DB.stamp(),beat:DB.stamp()})}
 function startBeat(){clearInterval(beatT);beatT=setInterval(()=>{if(!READONLY)DB.write(`${base}/ctrl/beat`,DB.stamp()).catch(()=>{})},10000)}
+/* ---------- القالب وفهرس الجلسات ----------
+   souqTpl/{uid}/{tplId}  = {name, updatedAt, s: JSON(tplOf)}    القالب: الأسئلة والكلمات ومحتوى الفقرات والبرنامج
+   souqUser/{uid}/sessions/{code} = {name, createdAt, updatedAt, tplId, pos, ended, endedAt}
+   souqUser/{uid}/prefs = {archiveDays, autoDel, delDays}
+   الجلسة تحمل نسخة عمل من القالب، فتعديل القالب من جلسة ثانية ما يأثر على لعب جارٍ. */
+const tplOf=s=>({bank:s.bank,words:s.words,content:s.content,prog:(s.prog||[]).map(x=>({type:x.type,seg:x.seg,mult:x.mult}))});
+function applyTpl(s,t){if(!t)return s;if(Array.isArray(t.bank))s.bank=JSON.parse(JSON.stringify(t.bank));if(Array.isArray(t.words))s.words=t.words.slice();
+  if(t.content)s.content={...JSON.parse(JSON.stringify(CONTENT0)),...JSON.parse(JSON.stringify(t.content))};
+  if(Array.isArray(t.prog)&&t.prog.length)s.prog=t.prog.map(x=>({id:newId(),type:x.type==='s'?'s':'q',seg:x.type==='s'?+x.seg:null,mult:+x.mult||1}));return s}
+const parseTpl=v=>{try{return v&&typeof v.s==='string'?JSON.parse(v.s):null}catch(e){return null}};
+function saveTpl(){if(!S.tplId)S.tplId=newId();DB.write(`souqTpl/${DB.uid}/${S.tplId}`,{name:S.tplName||S.name||('قالب '+code),updatedAt:DB.stamp(),s:JSON.stringify(tplOf(S))}).catch(()=>{})}
+const posText=()=>{const m=meta(S.step);return m.k==='lobby'?'الاستعداد':m.k==='end'?'انتهت':m.k==='q'?`السؤال ${m.ord} من ${m.of}`:`الفقرة ${m.ord} من ${m.of}: ${segName(m)}`};
+let lastIdx='';
+function saveIndex(force){if(!S||!code||!DB.uid)return;const pos=posText(),ended=meta(S.step).k==='end',key=[S.name,pos,S.tplId].join('|');if(key===lastIdx&&!force)return;lastIdx=key;
+  const p=`souqUser/${DB.uid}/sessions/${code}`;
+  DB.write(p+'/name',S.name||('جلسة '+code)).catch(()=>{});DB.write(p+'/pos',pos).catch(()=>{});DB.write(p+'/tplId',S.tplId||'').catch(()=>{});
+  DB.write(p+'/updatedAt',DB.stamp()).catch(()=>{});
+  if(ended&&!S.endedAt)S.endedAt=Date.now();if(!ended)S.endedAt=null;DB.write(p+'/ended',ended).catch(()=>{});DB.write(p+'/endedAt',S.endedAt||null).catch(()=>{})}
+function setHead(){const el=$('#sessName');if(el)el.textContent=S.name||''}
+async function freeCode(){for(let k=0;k<12;k++){const c=String(Math.floor(1000+Math.random()*9000)),m=await DB.once(`souq/${c}/meta`);if(!m)return c}return String(Math.floor(10000+Math.random()*90000))}
+async function deleteSession(c){await DB.write(`souq/${c}`,null).catch(()=>{});await DB.write(`souqPriv/${c}`,null).catch(()=>{});await DB.write(`souqUser/${DB.uid}/sessions/${c}`,null);ls.set('souq-host-'+c,null)}
+/* إنشاء جلسة: تُسجَّل باسم المقدّم، وتُجهَّز حالتها الأولى في هذا المتصفح، وتفتح شاشة التحكم */
+async function createSession(s,name){const c=await freeCode();s.name=name||('جلسة '+c);
+  await DB.write(`souq/${c}/meta`,{ownerUid:DB.uid,ownerName:DB.userName||'',createdAt:DB.stamp(),v:3});
+  await DB.write(`souqUser/${DB.uid}/sessions/${c}`,{name:s.name,createdAt:DB.stamp(),updatedAt:DB.stamp(),tplId:s.tplId||'',pos:'الاستعداد',ended:false,endedAt:null});
+  ls.set('souq-host-'+c,s);location.search=`?r=host&g=${c}`}
+const fmtDate=t=>{try{return new Date(+t).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}};
+
+/* ================================================================
+   صفحة «جلساتي» — للمقدّم فقط
+   ================================================================ */
+async function Mine(){
+  document.title='سوق الأسئلة · جلساتي';
+  let list={},tpls={},prefs={archiveDays:90,autoDel:false,delDays:365},showArch=false,armDel=null,renC=null;
+  const root=`souqUser/${DB.uid}`;
+  async function load(){const v=await DB.once(root+'/sessions');list=v&&!v.__denied?v:{};const t=await DB.once('souqTpl/'+DB.uid);tpls=t&&!t.__denied?t:{};
+    const pf=await DB.once(root+'/prefs');if(pf&&!pf.__denied)prefs={...prefs,...pf};
+    if(prefs.autoDel){const lim=Date.now()-Math.max(1,+prefs.delDays||365)*864e5;for(const [c,x] of Object.entries(list))if(x&&x.ended&&x.endedAt&&+x.endedAt<lim){await deleteSession(c);delete list[c]}}
+    draw()}
+  const archived=x=>x&&x.ended&&x.endedAt&&+x.endedAt<Date.now()-Math.max(1,+prefs.archiveDays||90)*864e5;
+  function localOld(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&k.match(/^souq-host-(\d{4,8})$/);if(m&&!list[m[1]]&&ls.get(k))out.push(m[1])}}catch(e){}return out}
+  function draw(){const all=Object.entries(list).filter(([,x])=>x).sort((a,b)=>(+b[1].updatedAt||0)-(+a[1].updatedAt||0));
+    const vis=all.filter(([,x])=>showArch||!archived(x)),nArch=all.filter(([,x])=>archived(x)).length,old=localOld();
+    const tOpts=Object.entries(tpls).filter(([,t])=>t).sort((a,b)=>(+b[1].updatedAt||0)-(+a[1].updatedAt||0)).map(([id,t])=>`<option value="${esc(id)}">${esc(t.name||'قالب')}</option>`).join('');
+    $('#app').innerHTML=`<div class="mine"><div class="row" style="justify-content:space-between;align-items:center"><h1>جلساتي · سوق <b>الأسئلة</b></h1>${DB.live?`<span class="note">${esc(DB.userName||'')} <button data-a="gout">تسجيل الخروج</button></span>`:'<span class="mode">تجريبي محلي</span>'}</div>
+     <div class="box"><h2 style="font-size:24px">جلسة جديدة</h2>
+      <div class="g"><label>اسم الجلسة<input id="nName" placeholder="مثل: مسابقة الخميس – الحلقة"></label>
+      <label>القالب<select id="nTpl"><option value="">قالب جديد (الأمثلة الافتراضية)</option>${tOpts}</select></label></div>
+      <div class="row"><button class="pri" data-a="mNew">إنشاء الجلسة وفتح شاشة التحكم</button></div></div>
+     <div class="box"><h2 style="font-size:24px">جلساتك (${all.length - nArch})</h2>
+      ${vis.length?vis.map(([c,x])=>card(c,x)).join(''):'<p class="note">ما عندك جلسات بعد.</p>'}
+      ${nArch?`<button data-a="mArch">${showArch?'إخفاء المؤرشفة':'عرض المؤرشفة ('+nArch+')'}</button>`:''}</div>
+     <div class="box"><h2 style="font-size:20px">جلسة قديمة؟</h2><p class="note">الجلسات المنشأة قبل هذا التحديث تنتقل للشكل الجديد أول ما تفتحها، وتظهر هنا بعدها.</p>
+      ${old.length?`<p>جلسات قديمة محفوظة في هذا المتصفح: ${old.map(c=>`<a class="btn" href="?r=host&g=${c}">نقل ${c}</a>`).join(' ')}</p>`:''}
+      <div class="row"><input id="oCode" inputmode="numeric" placeholder="رمز الجلسة القديمة" style="width:200px;text-align:center"><button data-a="mOld">افتحها وانقلها</button></div></div>
+     <details class="box"><summary><b>الأرشفة والحذف التلقائي</b></summary>
+      <div class="g"><label>أرشفة الجلسات المنتهية بعد (يوم)<input id="pArch" type="number" min="1" value="${esc(prefs.archiveDays)}"></label>
+      <label>حذف الجلسات المنتهية تلقائيًا<select id="pDel"><option value="0" ${prefs.autoDel?'':'selected'}>لا (افتراضي)</option><option value="1" ${prefs.autoDel?'selected':''}>نعم</option></select></label>
+      <label>بعد (يوم من انتهائها)<input id="pDelD" type="number" min="1" value="${esc(prefs.delDays)}"></label></div>
+      <p class="note">الأرشفة تخفي الجلسة من القائمة فقط، وتقدر ترجع تشوفها من «عرض المؤرشفة». الحذف التلقائي ما يشتغل إلا إذا فعّلته.</p>
+      <button class="pri" data-a="mPref">حفظ</button></details></div>`}
+  function card(c,x){const del=armDel===c;
+    return `<div class="scard"><div class="top">${renC===c?`<input id="rnIn" value="${esc(x.name||'')}" style="flex:1 1 200px" aria-label="اسم الجلسة"><button class="pri" data-a="mRenOk" data-c="${esc(c)}">حفظ الاسم</button>`:`<b>${esc(x.name||'جلسة '+c)}</b>`}<span class="cd">${esc(c)}</span></div>
+     <div class="note">${x.createdAt?'أُنشئت '+esc(fmtDate(x.createdAt))+' · ':''}${esc(x.pos||'')}${archived(x)?' · مؤرشفة':''}${x.tplId&&tpls[x.tplId]?' · القالب: '+esc(tpls[x.tplId].name||''):''}</div>
+     <div class="row"><a class="btn pri" href="?r=host&g=${esc(c)}">${x.ended?'فتح':'استكمال'}</a><button data-a="mCopy" data-c="${esc(c)}">نسخ كجلسة جديدة</button><button data-a="mRen" data-c="${esc(c)}">تعديل الاسم</button>
+      <button class="hot" data-a="mDel" data-c="${esc(c)}">${del?'متأكد؟ الحذف نهائي، اضغط مرة ثانية':'حذف'}</button></div></div>`}
+  ACT=async(a,d)=>{
+    if(a==='gout'){await DB.signOut();location.reload();return}
+    if(a==='mArch'){showArch=!showArch;draw();return}
+    if(a==='mNew'){const name=$('#nName').value.trim(),tid=$('#nTpl').value;let s=fresh();
+      if(tid&&tpls[tid]){applyTpl(s,parseTpl(tpls[tid]));s.tplId=tid;s.tplName=tpls[tid].name}
+      else{s.tplId=newId();s.tplName=name||'قالب جديد'}
+      try{await createSession(s,name)}catch(e){toast('تعذّر إنشاء الجلسة')}return}
+    if(a==='mCopy'){const c=d.c,x=list[c]||{};const pv=await DB.once(`souqPriv/${c}/host`);let o=null;try{o=pv&&pv.s?JSON.parse(pv.s):null}catch(e){}if(!o)o=ls.get('souq-host-'+c);
+      let s=fresh();if(o){s.start=o.start??s.start;s.inc=o.inc||s.inc;s.prizes=o.prizes||s.prizes;s.cfg={...CFG0,...(o.cfg||{})};
+        if(Array.isArray(o.teams))s.teams=o.teams.map((t,i)=>({name:t.name||NAMES[i],bal:s.start}));applyTpl(s,tplOf(o))}
+      const t=x.tplId&&tpls[x.tplId]?parseTpl(tpls[x.tplId]):null;if(t)applyTpl(s,t);
+      s.tplId=x.tplId||newId();s.tplName=(x.tplId&&tpls[x.tplId]&&tpls[x.tplId].name)||x.name;
+      try{await createSession(s,(x.name||'جلسة '+c)+' (نسخة)')}catch(e){toast('تعذّر النسخ')}return}
+    if(a==='mRen'){renC=d.c;draw();const i=$('#rnIn');if(i){i.focus();i.select()}return}
+    if(a==='mRenOk'){const c=d.c,x=list[c],nm=($('#rnIn').value||'').trim();renC=null;if(!nm||!x){draw();return}
+      await DB.write(`${root}/sessions/${c}/name`,nm.trim());x.name=nm.trim();const s=ls.get('souq-host-'+c);if(s){s.name=nm.trim();ls.set('souq-host-'+c,s)}
+      toast('تم تغيير الاسم. يتحدّث داخل الجلسة أول ما تفتحها');draw();return}
+    if(a==='mDel'){const c=d.c;if(armDel!==c){armDel=c;draw();return}armDel=null;await deleteSession(c);delete list[c];toast('تم حذف الجلسة '+c);draw();return}
+    if(a==='mOld'){const c=latin($('#oCode').value).replace(/\D/g,'');if(!c)return toast('اكتب رمز الجلسة');location.search=`?r=host&g=${c}`;return}
+    if(a==='mPref'){prefs={archiveDays:Math.max(1,+$('#pArch').value||90),autoDel:$('#pDel').value==='1',delDays:Math.max(1,+$('#pDelD').value||365)};
+      await DB.write(root+'/prefs',prefs);toast('تم الحفظ');load();return}};
+  $('#app').innerHTML='<div class="land"><p>جاري تحميل جلساتك…</p></div>';load()}
+
 async function Host(){
-  ACT=(a)=>{if(a==='gsign')signIn();else if(a==='gout'){DB.signOut().then(()=>location.reload())}else if(a==='takeHere'){location.search=`?r=host&g=${code}&take=1`}else if(a==='newSess'){ls.set('souq-code',null);location.search='?r=host'}};
+  ACT=(a)=>{if(a==='gsign')signIn();else if(a==='gout'){DB.signOut().then(()=>location.reload())}else if(a==='takeHere'){location.search=`?r=host&g=${code}&take=1`}else if(a==='newSess'){location.search='?r=host'}};
   if(DB.live&&!DB.isGoogle){gate(`<p>شاشة التحكم للمقدّم فقط. سجّل دخولك بحساب Google عشان تنشئ جلسة أو تكمل جلساتك.</p><button class="pri" data-a="gsign" style="min-height:56px;font-size:20px">تسجيل الدخول بحساب Google</button>`);return}
   async function signIn(){try{await DB.signInGoogle();location.reload()}catch(e){toast('تعذّر تسجيل الدخول: '+(e.code||e.message))}}
-  /* اختيار الرمز: الرابط أولًا، ثم آخر جلسة، ثم رمز جديد غير مستخدم */
-  code=P.get('g')||ls.get('souq-code');let meta=null;
-  for(let tries=0;tries<6;tries++){if(!code)code=String(Math.floor(1000+Math.random()*9000));base='souq/'+code;meta=await DB.once(base+'/meta');
-    if(meta&&meta.ownerUid&&meta.ownerUid!==DB.uid&&!P.get('g')){code=null;continue}break}
-  ls.set('souq-code',code);history.replaceState(null,'',`?r=host&g=${code}`);
+  /* بدون رمز: صفحة «جلساتي» */
+  code=(P.get('g')||'').replace(/\D/g,'');if(!code){Mine();return}
+  base='souq/'+code;let meta=await DB.once(base+'/meta');if(meta&&meta.__denied)meta=null;
+  ls.set('souq-code',code);
   if(meta&&meta.ownerUid&&meta.ownerUid!==DB.uid){gate(`<div class="res">الجلسة ${esc(code)} تابعة لمقدّم آخر${meta.ownerName?' ('+esc(meta.ownerName)+')':''}.</div><p>تقدر تبدأ جلسة جديدة باسمك.</p><button class="pri" data-a="newSess">ابدأ جلسة جديدة</button><button data-a="gout">تسجيل الخروج</button>`);return}
   if(!meta){try{await DB.write(base+'/meta',{ownerUid:DB.uid,ownerName:DB.userName||'',createdAt:DB.stamp(),v:2})}catch(e){gate(`<div class="res">تعذّر إنشاء الجلسة ${esc(code)}.</div><button class="pri" data-a="newSess">جرّب رمزًا جديدًا</button>`);return}}
   /* قفل الجهاز الواحد */
@@ -910,8 +1015,12 @@ async function Host(){
     const P=[];for(let j=0;j<15;j++)P.push(j%2===0?{id:newId(),type:'q',seg:null,mult:1}:{id:newId(),type:'s',seg:(j-1)/2,mult:1});
     const old=S.st||{},nst={};P.forEach((x,j)=>{const o=old[j+1];if(o){if(x.type==='q'&&o.bi===undefined)o.bi=j/2;nst[x.id]=o}});
     S.st=nst;S.prog=P;S.step=Math.max(0,Math.min(+S.step||0,NS()))}
+  /* المرحلة ٣: كل جلسة لها اسم وقالب ومكان في «جلساتي» */
+  const fresh3=!S.tplId,ixName=await DB.once(`souqUser/${DB.uid}/sessions/${code}/name`);S.name=typeof ixName==='string'&&ixName?ixName:S.name||'جلسة '+code;
+  if(fresh3){S.tplId=newId();S.tplName=S.tplName||S.name;saveTpl()}
+  if(fresh3){DB.write(`souqUser/${DB.uid}/sessions/${code}/createdAt`,meta&&meta.createdAt||DB.stamp()).catch(()=>{})}
   syncCodes();syncCfg();
-  $('#app').innerHTML=`<header><h1>سوق <b>الأسئلة</b></h1><span class="code">الرمز ${esc(code)}</span>${DB.live?'':'<span class="mode">تجريبي محلي</span>'}
+  $('#app').innerHTML=`<header><a class="btn" href="?r=host" style="min-height:38px;padding:4px 12px">جلساتي</a><h1>سوق <b>الأسئلة</b></h1><span class="code">الرمز ${esc(code)}</span><span class="note" id="sessName">${esc(S.name)}</span>${DB.live?'':'<span class="mode">تجريبي محلي</span>'}
    <div class="tools"><button data-a="links">الروابط ورموز الفرق</button><button data-a="undo" id="undoB">تراجع</button><button data-a="set">الإعدادات</button><button data-a="fs">ملء الشاشة</button></div></header>
    <nav class="track" id="track"></nav><section class="board" id="board"></section>
    <main><section class="stage" id="stage"></section><aside class="side"><div class="box tm" id="tm"></div><div class="box" id="bzb"></div><div class="box" id="anb"></div><div class="box"><h3>سجل الحركات</h3><ul class="log" id="log"></ul></div></aside></main><div class="ov" id="ov"></div>`;
@@ -1139,7 +1248,7 @@ function Landing(){
   $('#app').innerHTML=`<div class="land"><h1>سوق <b>الأسئلة</b></h1>
    <p>مسابقة مزاد الأسئلة: شاشة تحكم للمقدم، وشاشة عرض للبروجكتر، وجوال لكل فريق فيه الجرس والرصيد.</p>
    ${DB.live?'':'<p class="res" style="font-size:16px">الوضع التجريبي المحلي: كل الأدوار تتزامن بين تبويبات هذا المتصفح فقط حتى تُضاف إعدادات Firebase.</p>'}
-   <a class="btn pri" href="?r=host" style="min-height:56px;font-size:20px">أنا المقدم · شاشة التحكم</a>
+   <a class="btn pri" href="?r=host" style="min-height:56px;font-size:20px">أنا المقدم · جلساتي</a>
    <label class="eyb" for="gc">رمز المسابقة</label><input id="gc" inputmode="numeric" placeholder="مثل 4821" style="font-size:24px;text-align:center">
    <div class="row"><button data-a="team" style="flex:1">دخول كفريق</button><button data-a="disp" style="flex:1">فتح شاشة العرض</button></div></div>`;
   ACT=a=>{const c=latin($('#gc').value).replace(/\D/g,'');if(!c)return toast('اكتب رمز المسابقة');location.search=a==='team'?`?g=${c}`:`?g=${c}&r=display`};
