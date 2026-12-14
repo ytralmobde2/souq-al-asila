@@ -100,6 +100,13 @@
           ".validate": "!newData.exists() || (newData.hasChildren(['name','s']) && newData.child('s').isString() && newData.child('s').val().length < 2000000)"
         }
       }
+    },
+    "souqReport": {
+      "$rid": {
+        ".read": true,
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (!data.exists() || data.child('ownerUid').val() == auth.uid) && (!newData.exists() || newData.child('ownerUid').val() == auth.uid)",
+        ".validate": "!newData.exists() || ($rid.matches(/^[a-z0-9]{12,24}$/) && newData.hasChildren(['ownerUid','s']) && newData.child('s').isString() && newData.child('s').val().length < 200000)"
+      }
     }
   }
 }

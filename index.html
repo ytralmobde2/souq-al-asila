@@ -92,6 +92,26 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .log li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
 .pos{color:var(--ok);font-weight:700;white-space:nowrap}.neg{color:var(--red);font-weight:700;white-space:nowrap}
 .pod{display:grid;gap:10px;margin-top:16px}
+/* شاشة المراكز */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;width:min(100%,62vw);height:24vw;margin:1vw auto 0}
+.podium .pdc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;opacity:0;transform:translateY(3vw);animation:podUp .9s cubic-bezier(.2,.8,.2,1) forwards}
+.podium .pdc b{font-size:2vw;font-weight:800;text-align:center;line-height:1.2;margin-bottom:.4vw}.podium .pdc em{font-style:normal;font-size:1.6vw;color:var(--gold);font-weight:700;margin-bottom:.5vw}
+.podium .blk{width:100%;border-radius:1vw 1vw 0 0;background:var(--c);display:flex;align-items:flex-start;justify-content:center;padding-top:.8vw;font-size:3.4vw;font-weight:900;color:#fff;box-shadow:inset 0 -1vw 0 rgba(0,0,0,.18)}
+.podium .pdc.p1 .blk{height:65%}.podium .pdc.p2 .blk{height:47%}.podium .pdc.p3 .blk{height:33%}
+.podium .pdc.p3{animation-delay:.4s}.podium .pdc.p2{animation-delay:1.3s}.podium .pdc.p1{animation-delay:2.3s}.podium .pdc.p1 b{font-size:2.6vw;color:var(--gold)}
+@keyframes podUp{to{opacity:1;transform:none}}
+.prest{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap;margin-top:1vw;opacity:0;animation:podUp .8s ease .2s forwards}.prest span{padding:.5vw 1.2vw;border-radius:99px;background:rgba(255,255,255,.08);border-inline-start:.5vw solid var(--c);font-size:1.5vw}
+.dearly{font-size:1.4vw;color:#cfe0d6}.drep{display:flex;align-items:center;gap:1vw;margin-top:1vw;font-size:1.3vw;color:#cfe0d6}.drep .dqr img,.drep .dqr canvas{width:7vw!important;height:7vw!important}
+.hpod{display:flex;align-items:flex-end;gap:10px;height:170px;margin:14px 0}.hpod .pdc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hpod .pdc b{font-size:16px;text-align:center}.hpod .pdc em{font-style:normal;color:var(--gold);font-weight:700;font-size:14px}.hpod .blk{width:100%;background:var(--c);border-radius:10px 10px 0 0;color:#fff;font-weight:900;font-size:22px;text-align:center;padding-top:6px}
+.hpod .pdc.p1 .blk{height:60%}.hpod .pdc.p2 .blk{height:44%}.hpod .pdc.p3 .blk{height:30%}
+/* صفحة التقرير */
+.rep{max-width:920px;margin:auto;padding:24px 16px 60px;display:grid;gap:16px}.rep h1{font-size:34px}.rep h1 b{color:var(--gold)}
+.rep .card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px}.rep .hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rep .hl div{background:var(--pan2);border-radius:12px;padding:12px;border-inline-start:6px solid var(--c,var(--gold))}.rep .hl b{display:block;font-size:15px;color:var(--gold);margin-bottom:4px}
+.rep .stats{display:flex;gap:10px;flex-wrap:wrap}.rep .stats span{background:var(--pan2);border-radius:99px;padding:6px 14px;font-size:15px}.rep .stats b{color:var(--gold)}
+.rep svg text{fill:currentColor;opacity:.75;font-family:inherit}.rep .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.rep .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--c);margin-inline-end:6px;vertical-align:middle}
+@media print{.rep .noprint{display:none}body{background:#fff;color:#000}.rep .card{background:#fff;border-color:#ccc}}
 .pod div{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:14px;background:var(--pan2);border-inline-start:10px solid var(--c);font-size:22px;font-weight:700}
 .pod div:first-child{font-size:30px;background:var(--gold);color:var(--goldk)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;padding:max(3vw,10px);overflow:auto;z-index:9}
@@ -487,7 +507,7 @@ async function wbJudge(){const g=segOf();if(!g)return;const rd=g.s.rd;const W=wb
   if(!aiOk)toast(API_BASE?'تعذّر الوصول للذكاء الاصطناعي، راجع الكلمات واحكم يدويًا':'خادم الذكاء الاصطناعي غير مضبوط، احكم يدويًا');render()}
 
 function publish(){ensureCur();
-  const m=meta(S.step),nx=S.step<NS()?lab(S.step+1):null,p={code,mute:!!S.mute,nQ:S.prog.filter(x=>x.type==='q').length,nS:S.prog.filter(x=>x.type==='s').length,next:nx,mult:m.mult||1,teams:S.teams.map(t=>({name:t.name,bal:t.bal})),step:S.step,label:lab(S.step),kind:m.k,timer:S.timer,inc:S.inc,
+  const m=meta(S.step),nx=S.step<NS()?lab(S.step+1):null,p={code,mute:!!S.mute,report:m.k==='end'?S.reportId||null:null,early:m.k==='end'&&S.endedEarly?S.endedEarly:null,nQ:S.prog.filter(x=>x.type==='q').length,nS:S.prog.filter(x=>x.type==='s').length,next:nx,mult:m.mult||1,teams:S.teams.map(t=>({name:t.name,bal:t.bal})),step:S.step,label:lab(S.step),kind:m.k,timer:S.timer,inc:S.inc,
     buzz:{open:S.buzzOpen,round:S.buzzRound,block:S.buzzBlock,lock:S.buzzLock},order:order(),ans:{open:S.ansOpen,round:S.ansRound,prompt:S.ansPrompt},answers:S.ansShow?answers():null};
   if(m.k==='q'){const q=st(S.step),B=S.bank[m.n]||{},L=lead(q);
     p.q={n:m.ord-1,r:q.r,cat:q.r>=1?B.c:null,diff:q.r>=2?B.d:null,prize:q.r>=3?prizeOf(m):null,bid:q.sold?null:L,sold:q.sold,owner:q.owner,paid:q.paid,
@@ -514,7 +534,8 @@ function renderNow(){
 }
 function nav(){const m=meta(S.step),x=S.st[kOf(S.step)],canSkip=(m.k==='q'||m.k==='s')&&!(x&&(x.done||x.aw||x.skip));
   const nx=S.step<NS()?`<button class="pri" data-a="go" data-i="${S.step+1}">التالي: ${lab(S.step+1)}</button>`:'';
-  const sk=canSkip?`<button class="hot" data-a="skip" style="margin-inline-start:auto">تخطَّ هذا العنصر</button>`:'';const pv=S.step>0?`<button data-a="go" data-i="${S.step-1}">السابق</button>`:'';return `<div class="row" style="margin-top:18px">${nx}${pv}${sk}</div>`}
+  const sk=canSkip?`<button class="hot" data-a="skip" style="margin-inline-start:auto">تخطَّ هذا العنصر</button>`:'';const pv=S.step>0?`<button data-a="go" data-i="${S.step-1}">السابق</button>`:'';
+  const ef=S.step>0&&S.step<NS()?`<button class="hot" data-a="endNow">إنهاء المسابقة الآن</button>`:'';return `<div class="row" style="margin-top:18px">${nx}${pv}${sk}${ef}</div>`}
 function rLobby(){const n=S.teams.filter((_,i)=>ON['t'+i]).length;
   return `<div class="eyb">قبل البداية</div><h2>جهّزوا الشاشات</h2>
   <p class="desc">افتح «شاشة العرض» على البروجكتر، وخلّ كل فريق يمسح رمز QR الخاص بفريقه من «الروابط ورموز الفرق»، أو يختار فريقه ويكتب رمزه. الرصيد الابتدائي ${fmt(S.start)} ريال لكل فريق.</p>
@@ -654,8 +675,14 @@ function rMode(n,s,G){const C=S.content[G.mode]||[],rd=s.rd,total=roundsOf(G,s);
   return h+nextBtn}
 function placeCell(s,i){return `<select data-pl="${i}" aria-label="المركز" ${s.aw?'disabled':''}><option value="">—</option>${S.teams.map((_,p)=>`<option value="${p+1}" ${String(s.place[i])===String(p+1)?'selected':''}>${ORD[p]}${(s.exact||[])[i]?' ×2':''}</option>`).join('')}</select>`}
 function rankBy(vals,asc){const idx=S.teams.map((_,i)=>i).filter(i=>vals[i]!==null);return S.teams.map((_,i)=>vals[i]===null?'':1+idx.filter(j=>asc?vals[j]<vals[i]:vals[j]>vals[i]).length)}
-function rEnd(){const r=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.bal-a.bal);
-  return `<div class="eyb">نهاية المسابقة</div><h2>الفائز: ${esc(r[0].name)}</h2><div class="pod">${r.map(t=>`<div style="--c:${COLORS[t.i]}"><span>${esc(t.name)}</span><span>${fmt(t.bal)} ريال</span></div>`).join('')}</div>`+nav()}
+function rEnd(){const r=ranked(S.teams),w=r.filter(t=>t.place===1),E=S.endedEarly,url=S.reportId?reportUrl(S.reportId):'';
+  return `<div class="eyb">نهاية المسابقة${E?' · انتهت مبكرًا':''}</div><h2>${w.length>1?'تعادل على المركز الأول: '+w.map(t=>esc(t.name)).join(' و'):'الفائز: '+esc(r[0].name)}</h2>
+  ${E?`<p class="note">انتهت بعد «${esc(E.after)}»، ولُعب ${E.played} من ${E.total} عنصر.</p>`:''}
+  ${podiumHTML(S.teams,'hpod')}
+  <div class="pod">${r.map(t=>`<div style="--c:${COLORS[t.i]}"><span>${t.place}. ${esc(t.name)}</span><span>${fmt(t.bal)} ريال</span></div>`).join('')}</div>
+  <div class="box" style="margin-top:14px"><h3>تقرير المسابقة</h3><p class="note">صفحة برابط تقدر تشاركه: الترتيب ورسم الأرصدة وأبرز لحظات المزاد، بدون رموز الفرق ولا نصوص الأسئلة.</p>
+   ${url?`<code style="direction:ltr;display:block;word-break:break-all">${esc(url)}</code><div class="row"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">افتح التقرير</a><button data-a="copy" data-v="${esc(url)}">نسخ الرابط</button><button data-a="repUp">تحديث التقرير</button></div>`
+   :`<button class="pri" data-a="repUp">إنشاء التقرير</button>`}</div>`+nav()}
 function drawT(){const b=$('#tm'),T=S.timer,r=rem(T);b.classList.toggle('end',r===0&&T.total>0);
   b.innerHTML=`<h3>المؤقت</h3><div class="k" id="tmk">${r}</div><div class="bar"><i id="tmb" style="width:${T.total?r/T.total*100:0}%"></i></div>
   <div class="row"><button class="pri" data-a="tgo">${T.endsAt?'إيقاف':'ابدأ'}</button><button data-a="trs">إعادة</button>
@@ -679,7 +706,7 @@ function numFinish(q,rd){const it=S.content.num[rd.i]||{},N=parseFloat(latin(it.
   if(w){const p=S.cfg.pts*(rd.exact?2:1);q.cnt[w.t]=(q.cnt[w.t]||0)+p}rd.done=true;rd.endsAt=null;S.timer.endsAt=null;S.timer.left=0}
 function hostAct(a,d,el){
   const cur=S.step,m=meta(cur),q=S.st[kOf(cur)],B=m.k==='q'?(S.bank[m.n]||{}):{},pr=prizeOf(m);
-  const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute','tplX','tplC'];
+  const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute','tplX','tplC','endNow','repUp'];
   if(a==='mute'){S.mute=!S.mute;render();toast(S.mute?'تم كتم الصوت في شاشة العرض وهنا':'رجع الصوت');return}
   if(a==='tplX'){downloadTemplate('xlsx');return}
   if(a==='tplC'){downloadTemplate('csv');return}
@@ -691,10 +718,14 @@ function hostAct(a,d,el){
   if(a==='bkDel'){bDraft.splice(+d.i,1);drawBank();return}
   if(!free.includes(a))snap();
   const fail=msg=>{hist.pop();toast(msg)};
-  if(a==='skip'){if(!armed){armed=true;el.textContent='متأكد؟ اضغط مرة ثانية للتخطّي';return}armed=false;snap();const x=st(cur);x.skip=true;
+  if(a==='skip'){if(armed!=='skip'){armed='skip';el.textContent='متأكد؟ اضغط مرة ثانية للتخطّي';return}armed=false;snap();const x=st(cur);x.skip=true;
     if(m.k==='q'&&!x.sold)x.bi=null;if(m.k==='s'&&!x.rd&&!x.ri&&Array.isArray(x.idx))x.idx=[];log(lab(cur)+' · تم التخطّي',0,null);
     S.step=Math.min(NS(),cur+1);closeAll();S.buzzRound++;subBuzz();setT(defSec(S.step))}
-  else if(a==='go'){armed=false;S.step=Math.max(0,Math.min(NS(),+d.i));closeAll();S.buzzRound++;subBuzz();setT(defSec(S.step))}
+  else if(a==='endNow'){if(armed!=='end'){armed='end';el.textContent='متأكد؟ تنتهي المسابقة الآن وتظهر المراكز';return}armed=false;snap();
+    const played=S.prog.filter(it=>{const y=S.st[it.id];return y&&!y.skip}).length;S.endedEarly={after:lab(cur),played,total:S.prog.length};log('إنهاء المسابقة مبكرًا',0,null);
+    S.step=NS();closeAll();S.buzzRound++;subBuzz();S.timer.endsAt=null;publishReport(true)}
+  else if(a==='repUp'){publishReport();return}
+  else if(a==='go'){armed=false;S.step=Math.max(0,Math.min(NS(),+d.i));if(S.step<NS())S.endedEarly=null;closeAll();S.buzzRound++;subBuzz();setT(defSec(S.step));if(S.step===NS())publishReport(true)}
   else if(a==='undo'){if(!hist.length)return;S=JSON.parse(hist.pop());subBuzz();subAns()}
   else if(a==='rev')q.r++;
   else if(a==='bid'||a==='bidc'){const t=a==='bid'?+d.t:+$('#ct').value,v=a==='bid'?+d.v:+latin($('#ca').value),L=lead(q),hi=L?L.amt:0;
@@ -767,7 +798,7 @@ function hostAct(a,d,el){
   else if(a==='set'){openSet();return}
   else if(a==='closeOv'){$('#ov').classList.remove('on');return}
   else if(a==='saveSet'){const was=!!S.cfg.approval;snap();saveSet();saveTpl();saveIndex(true);setHead();if(S.cfg.approval&&!was)Object.keys(MEM||{}).forEach(u=>DB.write(`${base}/members/${u}/ok`,true));syncCodes();syncCfg();$('#ov').classList.remove('on')}
-  else if(a==='newGame'){if(!armed){armed=true;el.textContent='متأكد؟ اضغط مرة ثانية';return}snap();saveSet();S.teams.forEach(t=>t.bal=S.start);S.st={};S.log=[];S.step=0;armed=false;closeAll();setT(30);
+  else if(a==='newGame'){if(armed!=='new'){armed='new';el.textContent='متأكد؟ اضغط مرة ثانية';return}snap();saveSet();S.teams.forEach(t=>t.bal=S.start);S.st={};S.log=[];S.step=0;armed=false;closeAll();setT(30);
     DB.write(base+'/buzz',null);DB.write(base+'/ans',null);subBuzz();subAns();$('#ov').classList.remove('on')}
   render();
 }
@@ -954,6 +985,39 @@ function goReadonly(){READONLY=true;clearInterval(beatT);
   const ov=document.createElement('div');ov.className='ov on';ov.style.zIndex=40;ov.innerHTML=`<div class="box" style="max-width:520px;margin-top:12vh"><h2 style="font-size:28px">انتقل التحكم إلى جهاز آخر</h2><p class="desc">هذي الشاشة صارت للعرض فقط، وأي تعديل منها ما ينحفظ.</p><div class="row"><button class="pri" data-a="takeBack">استرجاع التحكم لهذا الجهاز</button></div></div>`;document.body.appendChild(ov)}
 async function takeCtrl(){await DB.write(`${base}/ctrl`,{deviceId:DEV,since:DB.stamp(),beat:DB.stamp()})}
 function startBeat(){clearInterval(beatT);beatT=setInterval(()=>{if(!READONLY)DB.write(`${base}/ctrl/beat`,DB.stamp()).catch(()=>{})},10000)}
+/* ---------- تقرير ما بعد المسابقة ----------
+   souqReport/{id} = {ownerUid, at, s: JSON}. رابطه عام للقراءة، وما فيه رموز الفرق ولا الجوالات ولا نصوص الأسئلة والإجابات. */
+function buildReport(){const T=S.teams,n=T.length,fin=T.map(t=>+t.bal||0),chrono=S.log.slice().reverse().filter(e=>e&&e.t!=null&&S.teams[e.t]&&+e.d);
+  const start=fin.slice();chrono.forEach(e=>start[e.t]-=+e.d);
+  /* نقطة بعد كل جولة فيها حركة رصيد */
+  const labels=['البداية'],series=T.map((_,i)=>[start[i]]),cur=start.slice();let last=null;
+  chrono.forEach(e=>{if(e.s!==last&&last!==null){labels.push(last);T.forEach((_,i)=>series[i].push(cur[i]))}cur[e.t]+=+e.d;last=e.s});
+  if(last!==null){labels.push(last);T.forEach((_,i)=>series[i].push(cur[i]))}
+  const rank=T.map((t,i)=>({i,bal:fin[i]})).sort((a,b)=>b.bal-a.bal).map(x=>x.i);
+  /* أبرز لحظات المزاد */
+  const Q=[];S.prog.forEach((it,k)=>{const y=S.st[it.id];if(it.type!=='q'||!y)return;const L=lab(k+1),E=S.log.filter(e=>e.s===L),B=S.bank[y.bi]||{};
+    const won=E.find(e=>e.txt==='إجابة صحيحة'),stl=E.find(e=>e.txt==='خطف السؤال');
+    Q.push({label:L,cat:B.c||'',paid:+y.paid||0,owner:y.sold?y.owner:null,bids:(y.bids||[]).length,bidders:new Set((y.bids||[]).map(b=>b.t)).size,won:won?+won.d:0,steal:stl?{t:stl.t,amt:+stl.d}:null,done:!!y.done,skip:!!y.skip})});
+  const sold=Q.filter(q=>q.owner!=null),HL=[],tn2=i=>T[i]?T[i].name:'';
+  const top=(a,f)=>a.length?a.reduce((x,y)=>f(y)>f(x)?y:x):null;
+  const dear=top(sold,q=>q.paid);if(dear&&dear.paid)HL.push({t:dear.owner,title:'أغلى صفقة',text:`${tn2(dear.owner)} اشترى ${dear.label}${dear.cat?' («'+dear.cat+'»)':''} بـ ${fmt(dear.paid)} ريال`});
+  const hot=top(sold,q=>q.bids);if(hot&&hot.bids>=3)HL.push({t:hot.owner,title:'أشرس مزاد',text:`${hot.bids} مزايدات بين ${hot.bidders} فرق على ${hot.label}، وحسمه ${tn2(hot.owner)} بـ ${fmt(hot.paid)}`});
+  const net=top(sold.filter(q=>q.won),q=>q.won-q.paid);if(net&&net.won-net.paid>0)HL.push({t:net.owner,title:'أكبر ربح صافي',text:`${tn2(net.owner)} ربح ${fmt(net.won-net.paid)} صافي من ${net.label}`});
+  const steals=Q.filter(q=>q.steal);if(steals.length){const s=top(steals,q=>q.steal.amt);HL.push({t:s.steal.t,title:steals.length>1?`${steals.length} خطفات`:'خطفة',text:`${tn2(s.steal.t)} خطف ${s.label} من ${tn2(s.owner)} وكسب ${fmt(s.steal.amt)}`})}
+  const lost=top(sold.filter(q=>q.done&&!q.won),q=>q.paid);if(lost&&lost.paid)HL.push({t:lost.owner,title:'أكبر خسارة',text:`${tn2(lost.owner)} دفع ${fmt(lost.paid)} على ${lost.label} وما جاوب`});
+  const firsts=T.map((_,i)=>S.log.filter(e=>e.t===i&&/المركز الأول/.test(e.txt)).length),bi=firsts.indexOf(Math.max(...firsts));if(firsts[bi]>0)HL.push({t:bi,title:'بطل الفقرات',text:`${tn2(bi)} أخذ المركز الأول في ${firsts[bi]} ${firsts[bi]>2&&firsts[bi]<11?'فقرات':'فقرة'}`});
+  let jump=null;series.forEach((s,i)=>s.forEach((v,k)=>{if(k&&(!jump||v-s[k-1]>jump.d))jump={i,d:v-s[k-1],at:labels[k]}}));if(jump&&jump.d>0)HL.push({t:jump.i,title:'أكبر قفزة',text:`${tn2(jump.i)} زاد ${fmt(jump.d)} ريال في ${jump.at}`});
+  return {v:1,name:S.name||'',at:Date.now(),early:S.endedEarly||null,teams:T.map((t,i)=>({name:t.name,bal:fin[i],color:COLORS[i]})),rank,labels,series,highlights:HL.slice(0,7),
+    stats:{items:S.prog.length,played:S.prog.filter(it=>{const y=S.st[it.id];return y&&!y.skip}).length,auctions:Q.length,sold:sold.length,correct:sold.filter(q=>q.won).length,steals:steals.length}}}
+const newRid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const reportUrl=id=>`${BASEURL}?r=report&id=${id}`;
+function publishReport(quiet){if(!S||READONLY)return;if(!S.reportId)S.reportId=newRid();
+  DB.write(`souqReport/${S.reportId}`,{ownerUid:DB.uid,at:DB.stamp(),s:JSON.stringify(buildReport())}).then(()=>{if(!quiet)toast('تم تحديث تقرير المسابقة')}).catch(()=>{})}
+/* ترتيب بالتعادل: نفس الرصيد = نفس المركز */
+const ranked=teams=>{const r=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.bal-a.bal);r.forEach((t,k)=>t.place=k&&t.bal===r[k-1].bal?r[k-1].place:k+1);return r};
+function podiumHTML(teams,cls){const r=ranked(teams),top=r.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean);
+  return `<div class="${cls}">${order.map(t=>`<div class="pdc p${t.place>3?3:t.place}" style="--c:${COLORS[t.i]}"><b>${esc(t.name)}</b><em>${fmt(t.bal)} ريال</em><div class="blk">${t.place}</div></div>`).join('')}</div>`}
+
 /* ---------- استيراد المحتوى: قارئ وكاتب xlsx بدون مكتبات خارجية، وقارئ CSV ---------- */
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
@@ -1251,10 +1315,14 @@ function Display(){
     const vs=$('#vslot');if(vs){const key=vs.dataset.url+'#'+vs.dataset.rep;if(key!==vidKey||!vidEl){vidKey=key;vidEl=mediaNode([vs.dataset.url])}vs.replaceWith(vidEl)}else{vidKey='';vidEl=null}
     const slot=$('#mslot');if(slot){const urls=s.media,key=urls.join('|');if(key!==mediaKey||!mediaEl){mediaKey=key;mediaEl=mediaNode(urls)}slot.replaceWith(mediaEl)}else{mediaKey='';mediaEl=null}
     const qr=$('#dqr');if(qr&&window.QRCode)new QRCode(qr,{text:`${BASEURL}?g=${pub.code}`,width:240,height:240,colorDark:'#0b211c',colorLight:'#ffffff'});
+    const rq=$('#drq');if(rq&&window.QRCode&&pub.report)new QRCode(rq,{text:reportUrl(pub.report),width:200,height:200,colorDark:'#0b211c',colorLight:'#ffffff'});
     fitMid();tick()}
   function center(){const T=pub.teams||[],q=pub.q,s=pub.s,nm=i=>esc(T[i]?T[i].name:'');let h='';
     if(pub.kind==='lobby')return `<div class="ey">امسحوا الرمز بجوال كل فريق واختاروا اسم فريقكم</div><div class="dqr" id="dqr"></div><div class="dlink">${esc(BASEURL+'?g='+pub.code)}</div><div class="ey">رمز المسابقة</div><div class="dcode">${esc(pub.code)}</div>`;
-    if(pub.kind==='end'){const r=T.map((t,i)=>({...t,i})).sort((a,b)=>b.bal-a.bal);return `<div class="ey">نهاية المسابقة</div><h2>الفائز: ${esc(r[0].name)}</h2><div class="dres">${r.map((t,k)=>`<div class="${k?'':'w'}" style="--c:${COLORS[t.i]}"><span>${k+1}. ${esc(t.name)}</span><span>${fmt(t.bal)} ريال</span></div>`).join('')}</div>`}
+    if(pub.kind==='end'){const r=ranked(T),w=r.filter(t=>t.place===1),rest=r.slice(3);
+      return `<div class="ey">نهاية المسابقة${pub.early?' · انتهت مبكرًا':''}</div><h2>${w.length>1?'تعادل على المركز الأول':'🏆 الفائز: '+esc(r[0].name)}</h2>${podiumHTML(T,'podium')}
+       ${rest.length?`<div class="prest">${rest.map(t=>`<span style="--c:${COLORS[t.i]}">${t.place}. ${esc(t.name)} · ${fmt(t.bal)}</span>`).join('')}</div>`:''}
+       ${pub.report?`<div class="drep"><div class="dqr" id="drq"></div><span>امسحوا الرمز لتقرير المسابقة</span></div>`:''}`}
     if(q){const card=(v,e,cls)=>`<div class="pc ${cls||''} ${v!=null?'op':'hid'}"><div class="eyb">${e}</div><div class="k">${v!=null?esc(v):'؟'}</div></div>`;
       h=`<div class="ey">سؤال المزاد ${q.n+1} من ${pub.nQ||8}</div><div class="dcards">${card(q.cat,'الفئة')}${card(q.diff,'الصعوبة')}${card(q.prize!=null?fmt(q.prize)+' ريال':null,'الجائزة','pr')}</div>`;
       if(q.prize!=null&&!q.sold)h+=q.bid?`<div class="ey">أعلى مزايدة</div><div class="dprice">${fmt(q.bid.amt)}</div><div class="dbig">${nm(q.bid.t)}</div>`:`<div class="dbig">المزاد مفتوح · بمضاعفات ${fmt(pub.inc)}</div>`;
@@ -1394,7 +1462,7 @@ function Team(){
     const me=pub.teams[t],q=pub.q,s=pub.s,bz=pub.buzz||{},block=(bz.block||[]).includes(t),myOrd=(pub.order||[]).findIndex(o=>o.t===t),didPress=pressed===bz.round;
     let st='';
     if(pub.kind==='lobby')st='<div class="eyb">أنتم متصلون. بانتظار بداية المسابقة…</div>';
-    else if(pub.kind==='end'){const r=pub.teams.map((x,i)=>({...x,i})).sort((a,b)=>b.bal-a.bal),k=r.findIndex(x=>x.i===t);st=`<div class="eyb">انتهت المسابقة</div><div class="qt">${k===0?'مبروك! فزتم بالمركز الأول':'مركزكم: '+ORD[k]}</div>`}
+    else if(pub.kind==='end'){const r=ranked(pub.teams),me=r.find(x=>x.i===t)||{place:r.length};st=`<div class="eyb">انتهت المسابقة</div><div class="qt">${me.place===1?'مبروك! فزتم بالمركز الأول':'مركزكم: '+ORD[me.place-1]}</div>${pub.report?`<a class="btn pri" href="${esc(reportUrl(pub.report))}" target="_blank" rel="noopener" style="margin-top:10px">تقرير المسابقة</a>`:''}`}
     else if(q){st=`<div class="eyb">سؤال المزاد ${q.n+1} من ${pub.nQ||8}</div><div class="qt">${[q.cat,q.diff,q.prize!=null?fmt(q.prize)+' ريال':null].filter(x=>x!=null).map(esc).join(' · ')||'…'}</div>`;
       if(q.prize!=null&&!q.sold)st+=`<p>${q.bid?'أعلى مزايدة: '+fmt(q.bid.amt)+' · '+esc(pub.teams[q.bid.t].name):'المزاد مفتوح'} · تقدرون تزايدون حتى ${fmt(me.bal)}</p>`;
       if(q.sold)st+=`<div class="qt">${esc(q.text)}</div><p class="eyb">${q.owner===t?'السؤال لكم!':'اشتراه '+esc(pub.teams[q.owner].name)}</p>`;
@@ -1424,6 +1492,35 @@ function Team(){
 /* ================================================================
    الصفحة الأولى
    ================================================================ */
+/* ================================================================
+   صفحة التقرير — رابط عام للقراءة فقط
+   ================================================================ */
+async function Report(){document.title='سوق الأسئلة · تقرير المسابقة';const id=String(P.get('id')||'').replace(/[^a-z0-9]/g,'');
+  $('#app').innerHTML='<div class="land"><p>جاري تحميل التقرير…</p></div>';
+  const v=await DB.once('souqReport/'+id);let R=null;try{R=v&&v.s?JSON.parse(v.s):null}catch(e){}
+  if(!R){$('#app').innerHTML='<div class="land"><h1>سوق <b>الأسئلة</b></h1><p>ما لقيت هذا التقرير. تأكد من الرابط.</p></div>';return}
+  const T=R.teams.map((t,i)=>({...t,i})),rk=ranked(T),E=R.early,st=R.stats||{};
+  /* رسم حركة الأرصدة */
+  const W=Math.max(340,Math.min(860,innerWidth-70)),Hh=Math.round(W*.42)+60,pl=72,pr=14,pt=14,pb=64,all=R.series.flat(),mx=Math.max(...all,1),mn=Math.min(0,...all),n=R.labels.length;
+  const X=k=>pl+(n>1?k*(W-pl-pr)/(n-1):0),Y=v=>pt+(Hh-pt-pb)*(1-(v-mn)/((mx-mn)||1));
+  const ticks=[...Array(5)].map((_,k)=>mn+(mx-mn)*k/4),step=Math.max(1,Math.ceil(n/(W<520?5:12)));
+  const svg=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="حركة أرصدة الفرق خلال المسابقة">
+    ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-8}" y="${Y(t)+4}" font-size="11" text-anchor="end">${fmt(Math.round(t))}</text>`).join('')}
+    ${R.labels.map((l,k)=>k%step&&k!==n-1?'':`<text x="${X(k)}" y="${Hh-pb+16}" font-size="10" text-anchor="end" transform="rotate(-35 ${X(k)} ${Hh-pb+16})">${esc(l)}</text>`).join('')}
+    ${R.series.map((s,i)=>`<polyline fill="none" stroke="${T[i].color}" stroke-width="3" stroke-linejoin="round" points="${s.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>${s.map((v,k)=>`<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="${T[i].color}"><title>${esc(T[i].name)} · ${esc(R.labels[k])}: ${fmt(v)} ريال</title></circle>`).join('')}`).join('')}</svg>`;
+  const d=new Date(R.at);let ds='';try{ds=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'})}catch(e){}
+  const w=rk.filter(t=>t.place===1);
+  $('#app').innerHTML=`<div class="rep">
+   <div><h1>تقرير مسابقة سوق <b>الأسئلة</b></h1><p class="note">${R.name?esc(R.name)+' · ':''}${esc(ds)}${E?` · انتهت مبكرًا بعد «${esc(E.after)}»`:''}</p></div>
+   <div class="card"><h2 style="font-size:24px;margin:0 0 6px">${w.length>1?'تعادل على المركز الأول: '+w.map(t=>esc(t.name)).join(' و'):'🏆 الفائز: '+esc(rk[0].name)}</h2>
+    ${podiumHTML(T,'hpod')}<div class="pod">${rk.map(t=>`<div style="--c:${t.color}"><span>${t.place}. ${esc(t.name)}</span><span>${fmt(t.bal)} ريال</span></div>`).join('')}</div></div>
+   <div class="card"><h2 style="font-size:22px;margin:0 0 8px">حركة الأرصدة</h2>${n>1?svg:'<p class="note">ما فيه حركة أرصدة مسجلة.</p>'}
+    <div class="lg">${T.map(t=>`<span style="--c:${t.color}"><i></i>${esc(t.name)}</span>`).join('')}</div></div>
+   ${R.highlights&&R.highlights.length?`<div class="card"><h2 style="font-size:22px;margin:0 0 8px">أبرز لحظات المزاد</h2><div class="hl">${R.highlights.map(x=>`<div style="--c:${T[x.t]?T[x.t].color:'var(--gold)'}"><b>${esc(x.title)}</b>${esc(x.text)}</div>`).join('')}</div></div>`:''}
+   <div class="card stats"><span>العناصر الملعوبة <b>${st.played??'-'}</b> من ${st.items??'-'}</span><span>أسئلة مزاد مباعة <b>${st.sold??0}</b></span><span>إجابات صحيحة <b>${st.correct??0}</b></span><span>خطفات <b>${st.steals??0}</b></span></div>
+   <div class="row noprint"><button data-a="print">طباعة أو حفظ PDF</button><button data-a="copy" data-v="${esc(location.href)}">نسخ الرابط</button></div>
+   <p class="note" style="text-align:center">Designed &amp; Developed by YTR Team</p></div>`;
+  ACT=a=>{if(a==='print')window.print();else if(a==='copy'){try{navigator.clipboard.writeText(location.href);toast('تم نسخ الرابط')}catch(e){}}}}
 function Landing(){
   $('#app').innerHTML=`<div class="land"><h1>سوق <b>الأسئلة</b></h1>
    <p>مسابقة مزاد الأسئلة: شاشة تحكم للمقدم، وشاشة عرض للبروجكتر، وجوال لكل فريق فيه الجرس والرصيد.</p>
@@ -1434,7 +1531,7 @@ function Landing(){
   ACT=a=>{const c=latin($('#gc').value).replace(/\D/g,'');if(!c)return toast('اكتب رمز المسابقة');location.search=a==='team'?`?g=${c}`:`?g=${c}&r=display`};
 }
 
-(async()=>{await initDB();const r=P.get('r');if(r!=='host'&&P.get('g')&&!DB.uid){try{await DB.signInAnon()}catch(e){toast('تعذّر الاتصال: '+(e.code||e.message))}}if(r==='host')Host();else if(P.get('g')&&r==='display')Display();else if(P.get('g'))Team();else Landing()})();
+(async()=>{await initDB();const r=P.get('r');if(r!=='host'&&P.get('g')&&!DB.uid){try{await DB.signInAnon()}catch(e){toast('تعذّر الاتصال: '+(e.code||e.message))}}if(r==='host')Host();else if(r==='report'&&P.get('id'))Report();else if(P.get('g')&&r==='display')Display();else if(P.get('g'))Team();else Landing()})();
 }
 </script>
 </body>
