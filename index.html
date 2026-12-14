@@ -120,8 +120,34 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .g label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .bk{display:grid;grid-template-columns:110px 100px 90px minmax(0,2fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px;align-items:center}
 .track .s{border-color:#5aa9e6}.track i{font-style:normal;opacity:.75;margin-inline-end:5px}.track b{color:var(--gold)}.track .sk{text-decoration:line-through}
-.prow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:10px;margin:5px 0}
-.prow.s{border-inline-start-color:#5aa9e6}.prow b{flex:1 1 140px}.prow .pn{min-width:26px;text-align:center;color:var(--mut)}.prow select{min-height:40px}.prow button{min-height:40px;padding:4px 12px}
+.prow{display:block;padding:6px 8px;border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:10px;margin:5px 0}
+.prow.s{border-inline-start-color:#5aa9e6}.prow b{flex:1 1 120px;min-width:0}.pn{min-width:26px;text-align:center;color:var(--mut)}.pbody select{min-height:40px;max-width:100%}.pbody button{min-height:40px;padding:4px 12px}
+.prow>summary,.bkc>summary,.crow>summary{display:flex;gap:6px;align-items:center;flex-wrap:wrap;cursor:pointer;min-height:40px;list-style:none}
+.prow>summary::-webkit-details-marker,.bkc>summary::-webkit-details-marker,.crow>summary::-webkit-details-marker{display:none}
+.prow>summary::after,.bkc>summary::after,.crow>summary::after{content:'▾';margin-inline-start:auto;color:var(--mut)}
+.prow[open]>summary::after,.bkc[open]>summary::after,.crow[open]>summary::after{content:'▴'}
+.pbody{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mc{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--pan2);border:1px solid var(--line);white-space:nowrap}.mc.st{border-color:var(--gold)}
+.bq{flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bkc{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:5px 0}.bkc .bk{margin:8px 0 2px}
+.psum .lnk{background:none;border:0;padding:2px 0;min-height:0;color:inherit;font:inherit;font-weight:600;text-align:start;text-decoration:underline;text-underline-offset:3px;display:inline;cursor:pointer}
+.ov:has(.setw){padding:0}.ov .setw{max-width:1120px;margin:0 auto;min-height:100%;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto}
+.setw [hidden]{display:none!important}.shead{padding:14px 16px 6px}.shead h2{font-size:28px;margin:0}
+.stabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow-x:auto;padding:6px 10px;background:var(--pan);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.stabs button{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:6px 12px;border-radius:10px;position:relative;background:transparent;border:1px solid transparent}
+.stabs button.on{background:var(--gold);color:var(--goldk);border-color:var(--gold);font-weight:800}
+.sdot{position:absolute;top:5px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--pan)}
+.sbody{padding:12px 16px 28px;min-width:0}.sbody h4{margin:16px 0 4px;color:var(--mut)}
+.sfoot{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 16px;background:var(--pan);border-top:1px solid var(--line)}
+.sdirty{margin-inline-end:auto;color:var(--red);font-weight:700}
+.sfilt{align-items:center;margin-bottom:6px}.sfilt select{min-height:40px;max-width:100%}
+.segcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.segc{display:grid;justify-items:start;gap:4px;text-align:start;padding:14px;min-height:84px;border-radius:14px}.segc span{color:var(--mut);font-size:14px;font-weight:400}.segc>*{justify-self:stretch;text-align:start}
+.segc.bad{border-color:var(--red);border-width:2px}.sbadge{font-style:normal;color:var(--red);font-size:13px;font-weight:700}.sback{margin-bottom:6px}
+.setw input[type=file]{max-width:100%;min-width:0}.setw label{max-width:100%}
+.danger{margin-top:28px;border:2px solid var(--red);border-radius:14px;padding:14px}.danger h3{color:var(--red);margin-top:0}
+@media(min-width:900px){.ov .setw{grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto 1fr auto}.shead,.sfoot{grid-column:1/-1}
+ .stabs{flex-direction:column;overflow:visible;align-self:start;top:0;border-bottom:0;border-inline-end:1px solid var(--line);min-height:100%;padding:10px}.stabs button{justify-content:flex-start}}
 .psum{margin-top:10px;padding:12px;border-radius:12px;background:var(--pan2);display:grid;gap:4px}.psum ul{margin:4px 0 0;padding-inline-start:20px;color:var(--red);font-weight:600}.psum .okk{color:var(--ok);font-weight:600}
 .dtop .nx{font-size:1.3vw;color:var(--gold);margin-top:.3vw}.pnx{text-align:center;margin:10px 0 0}
 .lnk{display:grid;gap:6px;padding:12px;border-radius:12px;background:var(--pan2);margin-bottom:10px}
@@ -217,7 +243,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .chip.ok{background:#d7f3e3;color:#0b5a33;border-color:#21a366}.chip.no{background:#fbe0db;color:#8a1f10;border-color:#e0412b;text-decoration:line-through}
 .wbt{border-inline-start:6px solid var(--c);padding:6px 12px;margin:8px 0;background:var(--pan2);border-radius:12px}
 .cdrow{display:flex;gap:6px;flex-wrap:wrap}.cdrow input{flex:1 1 140px}.cdrow select{flex:0 0 120px}
-.crow{display:grid;gap:6px;padding:10px;margin:8px 0;border-radius:12px;background:var(--pan2)}
+.crow{display:block;padding:8px 10px;margin:8px 0;border-radius:12px;background:var(--pan2)}.cbody{display:grid;gap:6px;margin-top:8px}
 .hints{display:grid;gap:.6vw;width:min(100%,60vw);text-align:start}
 .hints div{display:flex;gap:1vw;align-items:center;background:#18402f;border-radius:1vw;padding:.45vw 1.2vw;font-size:1.9vw;font-weight:700;animation:pop .35s ease-out}
 .hints span{font-family:"Reem Kufi",sans-serif;color:var(--gold);min-width:2.4vw}
@@ -707,6 +733,12 @@ function numFinish(q,rd){const it=S.content.num[rd.i]||{},N=parseFloat(latin(it.
   rd.results=subs.sort((a,b)=>a.dist-b.dist||a.at-b.at).map(x=>({t:x.t,v:x.v,ok:w&&x.t===w.t}));rd.winner=w?w.t:null;rd.exact=!!(w&&w.dist===0);
   if(w){const p=S.cfg.pts*(rd.exact?2:1);q.cnt[w.t]=(q.cnt[w.t]||0)+p}rd.done=true;rd.endsAt=null;S.timer.endsAt=null;S.timer.left=0}
 function hostAct(a,d,el){
+  if(a==='setTab'){setTab(d.k);return}
+  if(a==='segOpen'){setTab('segs',+d.k);return}
+  if(a==='segBack'){setTab('segs',null);return}
+  if(a==='setGo'){const [t,k]=String(d.k).split(':');if(t==='seg')setTab('segs',+k);else setTab(t);return}
+  if(a==='setClose'){if(setDirty&&armed!=='close'){armed='close';el.textContent='متأكد؟ التعديلات غير المحفوظة بتضيع';el.classList.add('hot');return}closeSet();return}
+  if(['pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','cAdd','cDel'].includes(a)&&setIsOpen())markDirty();
   const cur=S.step,m=meta(cur),q=S.st[kOf(cur)],B=m.k==='q'?(S.bank[m.n]||{}):{},pr=prizeOf(m);
   const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute','tplX','tplC','endNow','repUp','rehEnd'];
   if(a==='rehEnd'){if(armed!=='reh'){armed='reh';el.textContent='متأكد؟ تنحذف البروفة نهائيًا';return}armed=false;
@@ -717,8 +749,8 @@ function hostAct(a,d,el){
   if(a==='pgTpl'){if(progStarted())return toast('المسابقة بدأت، ما ينفع تغيّر القالب');const n=Math.max(1,Math.min(40,+$('#pgN').value||15));pDraft=progTemplate(d.k,n);drawProg();return}
   if(a==='pgUp'||a==='pgDn'){if(progStarted())return;const i=+d.i,j=a==='pgUp'?i-1:i+1;if(j<0||j>=pDraft.length)return;[pDraft[i],pDraft[j]]=[pDraft[j],pDraft[i]];drawProg();return}
   if(a==='pgDel'){const it=pDraft[+d.i];if(!it||progLocked(it.id))return;pDraft.splice(+d.i,1);drawProg();return}
-  if(a==='pgAdd'){const ss=pDraft.filter(x=>x.type==='s').length;pDraft.push(d.k==='q'?{id:newId(),type:'q',seg:null,mult:1}:{id:newId(),type:'s',seg:ss%SEGS.length,mult:1});drawProg();return}
-  if(a==='bkAdd'){bDraft.push({c:'',d:'متوسط',p:100,q:'',a:''});drawBank();return}
+  if(a==='pgAdd'){const ss=pDraft.filter(x=>x.type==='s').length;pDraft.push(d.k==='q'?{id:newId(),type:'q',seg:null,mult:1}:{id:newId(),type:'s',seg:ss%SEGS.length,mult:1});setOpenK.add('p:'+pDraft[pDraft.length-1].id);drawProg();return}
+  if(a==='bkAdd'){const nb={c:'',d:'متوسط',p:100,q:'',a:''};bDraft.push(nb);setOpenK.add('b:'+rowKey(nb));bkF={c:'',d:''};drawBank();return}
   if(a==='bkDel'){bDraft.splice(+d.i,1);drawBank();return}
   if(!free.includes(a))snap();
   const fail=msg=>{hist.pop();toast(msg)};
@@ -783,7 +815,7 @@ function hostAct(a,d,el){
     else if(a==='wbApply'){const sc=wbScore(rd);Object.entries(sc).forEach(([t,v])=>{q.cnt[t]=(q.cnt[t]||0)+v});rd.applied=true}
     else if(a==='wbEnd'){if(rd.phase!=='play')return;rd.phase='judging';rd.endsAt=Math.min(rd.endsAt,DB.now());S.timer.endsAt=null;S.timer.left=0;render();wbJudge();return}
   }
-  else if(a==='cAdd'){const k=d.k;cDraft[k].push(k==='vid'?{url:'',q:'',a:''}:k==='who'?{name:'',hints:''}:k==='img'?{imgs:['','','','',''],a:''}:k==='num'?{q:'',n:''}:{q:'',o:['','','','','']});drawContent();return}
+  else if(a==='cAdd'){const k=d.k;cDraft[k].push(k==='vid'?{url:'',q:'',a:''}:k==='who'?{name:'',hints:''}:k==='img'?{imgs:['','','','',''],a:''}:k==='num'?{q:'',n:''}:{q:'',o:['','','','','']});setOpenK.add('c:'+k+':'+rowKey(cDraft[k][cDraft[k].length-1]));drawContent();return}
   else if(a==='cDel'){cDraft[d.k].splice(+d.i,1);drawContent();return}
   else if(a==='bOpen'){S.buzzBlock=(q&&q.steal&&!q.done)?q.tried.slice():(q&&q.rd&&q.rd.tried?q.rd.tried.slice():[]);openBuzz(!!(q&&q.rd&&q.rd.tried))}
   else if(a==='bClose'){S.buzzOpen=false}
@@ -801,12 +833,13 @@ function hostAct(a,d,el){
   else if(a==='copy'){const t=d.v;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('تم النسخ')).catch(()=>toast('انسخ الرابط يدويًا'));return}
   else if(a==='set'){openSet();return}
   else if(a==='closeOv'){$('#ov').classList.remove('on');return}
-  else if(a==='saveSet'){const was=!!S.cfg.approval;snap();saveSet();saveTpl();saveIndex(true);setHead();if(S.cfg.approval&&!was)Object.keys(MEM||{}).forEach(u=>DB.write(`${base}/members/${u}/ok`,true));syncCodes();syncCfg();$('#ov').classList.remove('on')}
-  else if(a==='newGame'){if(armed!=='new'){armed='new';el.textContent='متأكد؟ اضغط مرة ثانية';return}snap();saveSet();S.teams.forEach(t=>t.bal=S.start);S.st={};S.log=[];S.step=0;armed=false;closeAll();setT(30);
-    DB.write(base+'/buzz',null);DB.write(base+'/ans',null);subBuzz();subAns();$('#ov').classList.remove('on')}
+  else if(a==='saveSet'){const was=!!S.cfg.approval;snap();saveSet();saveTpl();saveIndex(true);setHead();if(S.cfg.approval&&!was)Object.keys(MEM||{}).forEach(u=>DB.write(`${base}/members/${u}/ok`,true));syncCodes();syncCfg();closeSet()}
+  else if(a==='newGame'){const ri=$('#rstIn');if(!ri||ri.value.trim()!=='تصفير'){toast('للتأكيد اكتب كلمة «تصفير» في المربع');if(ri)ri.focus();return}snap();saveSet();S.teams.forEach(t=>t.bal=S.start);S.st={};S.log=[];S.step=0;armed=false;closeAll();setT(30);
+    DB.write(base+'/buzz',null);DB.write(base+'/ans',null);subBuzz();subAns();closeSet()}
   render();
 }
 function hostChg(el){const s=S.st[kOf(S.step)];
+  if(el.id==='bkFc'||el.id==='bkFd'){bkF[el.id==='bkFc'?'c':'d']=el.value;drawBank();return}
   if(el.dataset.pg!=null){const it=pDraft[+el.dataset.pg];if(!it||progLocked(it.id))return;
     if(el.dataset.pf==='mult')it.mult=+el.value||1;else if(el.dataset.pf==='cat')it.cat=el.value;else if(el.dataset.pf==='diff')it.diff=el.value;
     else if(el.value==='q'){it.type='q';it.seg=null;it.cat='';it.diff=''}else{it.type='s';it.seg=+el.value.slice(1);it.cat='';it.diff=''}drawProg();return}
@@ -817,8 +850,8 @@ function hostChg(el){const s=S.st[kOf(S.step)];
   if(el.id==='ans'&&s){s.ans=el.value;return}
   if(el.dataset.pl!=null&&s){s.place[+el.dataset.pl]=el.value;render();return}}
 function hostInp(el){const s=S.st[kOf(S.step)];
-  if(el.dataset.bf){const [i,f]=el.dataset.bf.split('.');if(bDraft[+i])bDraft[+i][f]=el.value;return}
-  if(el.dataset.cf){const p=el.dataset.cf.split('.');let o=cDraft;for(let i=0;i<p.length-1;i++){o=o[p[i]];if(o==null)return}o[p[p.length-1]]=el.value;return}
+  if(el.dataset.bf){const [i,f]=el.dataset.bf.split('.');if(bDraft[+i]){bDraft[+i][f]=el.value;const sm=$('#bks'+i);if(sm)sm.innerHTML=bkSum(bDraft[+i],+i)}return}
+  if(el.dataset.cf){const p=el.dataset.cf.split('.');let o=cDraft;for(let i=0;i<p.length-1;i++){o=o[p[i]];if(o==null)return}o[p[p.length-1]]=el.value;const sm=$(`#cs-${p[0]}-${p[1]}`),rw=(cDraft[p[0]]||[])[+p[1]];if(sm&&rw)sm.innerHTML=cSum(p[0],rw,+p[1]);return}
   if(el.id==='ca'){custom=el.value;return}
   if(el.dataset.g!=null&&s){s.guess[+el.dataset.g]=el.value;return}
   if(el.dataset.k==='ansPrompt'){S.ansPrompt=el.value;publish();return}
@@ -840,60 +873,107 @@ function openLinks(){const dl=`${BASEURL}?g=${code}&r=display`,tl=`${BASEURL}?g=
   <h3 style="margin:14px 0 6px">رموز الفرق والجوالات</h3><div class="tgrid" id="memList"></div>
   <div class="row noprint" style="margin-top:12px"><button class="pri" data-a="printCodes">طباعة الرموز</button><button data-a="closeOv">إغلاق</button></div></div>`;
   $('#ov').classList.add('on');drawMembers()}
-function openSet(){armed=false;const nT=S.teams.length;
-  $('#ov').innerHTML=`<div class="box"><h2 style="font-size:30px">الإعدادات</h2>
-  <h3 style="margin-top:16px">الفرق والأرصدة</h3><div class="g"><label>عدد الفرق<select id="sn">${[2,3,4,5,6].map(v=>`<option ${v===nT?'selected':''}>${v}</option>`).join('')}</select></label>
+/* ---------- الإعدادات: تبويبات (واجهة فقط، نفس الحقول ونفس الحفظ) ---------- */
+const SET_TABS=[['teams','👥','الفرق'],['prog','🗂','البرنامج'],['bank','💰','أسئلة المزاد'],['segs','🎯','الفقرات'],['imp','📥','الاستيراد والقوالب'],['sess','⚙️','الجلسة']];
+let setDirty=false,setOpenK=new Set(),bkF={c:'',d:''},curSeg=null;
+const rowKeys=new WeakMap();let rowKN=0;const rowKey=o=>{if(!rowKeys.has(o))rowKeys.set(o,'r'+(++rowKN));return rowKeys.get(o)};
+const isOpenK=k=>setOpenK.has(k)?' open':'';
+const shortTx=t=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>48?t.slice(0,46)+'…':t};
+const setIsOpen=()=>$('#ov').classList.contains('on')&&!!$('#ov .setw');
+function markDirty(){setDirty=true;const d=$('#setDirty');if(d)d.hidden=false}
+function closeSet(){setDirty=false;armed=false;$('#ov').classList.remove('on');if(/#tab=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function segShow(k){curSeg=k;const h=$('#segHome');if(h)h.hidden=k!=null;document.querySelectorAll('.segpage').forEach(p=>p.hidden=k==null||+p.dataset.seg!==k)}
+function setTab(id,seg){if(!SET_TABS.some(t=>t[0]===id))id='teams';
+  if(armed==='close'){armed=false;const b=$('#setCloseB');if(b){b.textContent='إغلاق';b.classList.remove('hot')}}
+  document.querySelectorAll('.stabs [data-k]').forEach(b=>{const on=b.dataset.k===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  document.querySelectorAll('.spane').forEach(p=>p.hidden=p.dataset.tab!==id);
+  segShow(id==='segs'&&seg!=null&&SEGS[seg]?seg:null);
+  ls.set('souq-set-tab',id);
+  try{history.replaceState(null,'',location.pathname+location.search+'#tab='+id+(curSeg!=null?'&seg='+curSeg:''))}catch(e){}
+  $('#ov').scrollTop=0}
+function openSet(){armed=false;setDirty=false;setOpenK=new Set();bkF={c:'',d:''};curSeg=null;const nT=S.teams.length;
+  const media=`<p class="res mwarn" style="font-size:15px">تنبيه: المقاطع والصور اللي ترفعونها هنا تنحذف تلقائيًا من خادم المسابقة بعد ${MEDIA_DAYS} يوم من رفعها. الروابط الخارجية (مثل يوتيوب) ما تتأثر. الملف القريب من الحذف أو المحذوف يظهر عليه تنبيه.</p>`,none='<p class="note">ما لها إعدادات خاصة، تمشي على الإعدادات العامة.</p>';
+  const RULES=[
+   `<label>مدة «بنك الكلمات» بالثواني<input id="cfWbSec" type="number" min="15" value="${S.cfg.wbSec}"></label>
+   <label>حرف الوسط المميّز يعطي نقاطًا إضافية<select id="cfWbB"><option value="1" ${S.cfg.wbBonus?'selected':''}>نعم</option><option value="0" ${S.cfg.wbBonus?'':'selected'}>لا</option></select></label>
+   <label>نقاط الحرف المميّز<input id="cfWbBP" type="number" min="0" value="${S.cfg.wbBonusPts}"></label>
+   <label>الكلمة المكررة بين فريقين<select id="cfWbDup"><option value="both" ${S.cfg.wbDup==='both'?'selected':''}>تُحسب للفريقين</option><option value="cancel" ${S.cfg.wbDup==='cancel'?'selected':''}>تُلغى عند الجميع</option></select></label>`,
+   '',
+   `<label>«من أنا؟»: نقاط أكثر للإجابة بتلميحات أقل<select id="cfWho"><option value="0" ${S.cfg.whoDecr?'':'selected'}>لا</option><option value="1" ${S.cfg.whoDecr?'selected':''}>نعم</option></select></label>`,
+   `<label>مدة «رتّب» بالثواني<input id="cfOrdSec" type="number" min="10" value="${S.cfg.ordSec}"></label>`,
+   `<label>مدة دور «ولا كلمة» بالثواني<input id="cfWlSec" type="number" min="15" value="${S.cfg.wlSec}"></label>`,
+   '',
+   `<label>مدة «أقرب رقم» بالثواني<input id="cfNumSec" type="number" min="10" value="${S.cfg.numSec}"></label>`];
+  const BODY=G=>G.mode==='wb'?'<p class="note">هذي الفقرة ما تحتاج محتوى: الحروف تطلع عشوائيًا في كل جولة.</p>'
+   :G.mode==='wl'?`<p class="note">افصل بين الكلمات بفاصلة أو سطر جديد. الكلمة ما تتكرر بين الفرق في نفس المسابقة${S.usedWords&&S.usedWords.length?` (استُخدمت ${S.usedWords.length} كلمة حتى الآن)`:''}.</p><textarea id="sw" rows="6" aria-label="كلمات «ولا كلمة»">${esc(S.words.join('، '))}</textarea>`
+   :(G.mode==='vid'||G.mode==='img'?media:'')+`<p class="note">كل عنصر هنا جولة. المحتوى المكتوب أمثلة تجريبية، استبدلوه بمحتواكم.</p><div id="ce-${G.mode}"></div>`;
+  $('#ov').innerHTML=`<div class="setw">
+  <div class="shead"><h2>الإعدادات</h2></div>
+  <nav class="stabs" role="tablist" aria-label="أقسام الإعدادات">${SET_TABS.map(([k,ic,t])=>`<button role="tab" data-a="setTab" data-k="${k}"><span aria-hidden="true">${ic}</span>${t}<i class="sdot" id="sdot-${k}" hidden></i></button>`).join('')}</nav>
+  <div class="sbody">
+  <section class="spane" data-tab="teams" role="tabpanel"><h3>الفرق والأرصدة</h3><div class="g"><label>عدد الفرق<select id="sn">${[2,3,4,5,6].map(v=>`<option ${v===nT?'selected':''}>${v}</option>`).join('')}</select></label>
   <label>الرصيد الابتدائي<input id="ss" type="number" value="${S.start}"></label><label>مضاعفات المزايدة<select id="si">${[50,100].map(v=>`<option ${v===S.inc?'selected':''}>${v}</option>`).join('')}</select></label></div>
   <div class="g">${[0,1,2,3,4,5].map(i=>`<label data-ti="${i}">اسم الفريق ${ORD[i]} ورصيده الحالي<input id="nm${i}" value="${esc(S.teams[i]?S.teams[i].name:NAMES[i])}"><input id="bl${i}" type="number" value="${S.teams[i]?S.teams[i].bal:S.start}"></label>`).join('')}</div>
-  <h3>جوائز الفقرات البينية</h3><div class="g">${[0,1,2,3].map(i=>`<label>المركز ${ORD[i]}<input id="pz${i}" type="number" value="${S.prizes[i]}"></label>`).join('')}</div>
-  <h3>استيراد المحتوى من Excel أو CSV</h3>
+  <h3>دخول الجوالات</h3><div class="g"><label>موافقة المقدّم على كل جوال قبل ما يلعب<select id="cfAppr"><option value="0" ${S.cfg.approval?'':'selected'}>لا (افتراضي)</option><option value="1" ${S.cfg.approval?'selected':''}>نعم</option></select></label></div></section>
+
+  <section class="spane" data-tab="prog" role="tabpanel" hidden><div id="pgsum"></div>
+  <h3>برنامج المسابقة</h3><p class="note">${progStarted()?'المسابقة بدأت: تقدر تعدّل أو تحذف العناصر اللي ما بدأت فقط، وتضيف عناصر في الآخر. ما فيه إعادة ترتيب أثناء المسابقة.':'اختر قالبًا جاهزًا بعدد العناصر، ثم عدّل الترتيب بالأسهم. اضغط على أي عنصر عشان تفتحه وتعدّله.'}</p>
+  ${progStarted()?'':`<div class="row"><label>عدد العناصر <input id="pgN" type="number" min="1" max="40" value="${S.prog.length}" style="width:90px"></label><button data-a="pgTpl" data-k="qs">قالب: سؤال ثم فقرة</button><button data-a="pgTpl" data-k="qqs">قالب: سؤالين ثم فقرة</button></div>`}
+  <div id="pgedit"></div></section>
+
+  <section class="spane" data-tab="bank" role="tabpanel" hidden><h3>أسئلة المزاد</h3><p class="note">الأسئلة المكتوبة أمثلة تجريبية، استبدلها بأسئلتكم. الجائزة هنا قبل المضاعف. اضغط على السؤال عشان تفتحه.</p>
+  <div class="row sfilt" id="bkFil"></div><div id="bkedit"></div></section>
+
+  <section class="spane" data-tab="segs" role="tabpanel" hidden><div id="segHome">
+   <h3>جوائز الفقرات البينية</h3><div class="g">${[0,1,2,3].map(i=>`<label>المركز ${ORD[i]}<input id="pz${i}" type="number" value="${S.prizes[i]}"></label>`).join('')}</div>
+   <h3>إعدادات عامة للفقرات</h3><div class="g">
+   <label>التعادل في ترتيب الفقرة<select id="cfTie"><option value="share" ${S.cfg.tie==='share'?'selected':''}>المتعادلون ياخذون نفس المركز والجائزة</option><option value="manual" ${S.cfg.tie==='manual'?'selected':''}>المقدم يحسم التعادل يدويًا</option></select></label>
+   <label>نقاط الإجابة الصحيحة<input id="cfPts" type="number" min="1" value="${S.cfg.pts}"></label>
+   <label>خصم الإجابة الخاطئة في فقرات الجرس<input id="cfPen" type="number" min="0" value="${S.cfg.pen}"></label></div>
+   <h3>الفقرات</h3><p class="note">اضغط على الفقرة عشان تعدّل قواعدها ومحتواها.</p><div class="segcards" id="segCards"></div></div>
+   ${SEGS.map((G,k)=>`<div class="segpage" data-seg="${k}" hidden><button data-a="segBack" class="sback">→ رجوع للفقرات</button><h3>${esc(G.t)}</h3>
+    <h4>قواعدها</h4>${RULES[k]?`<div class="g">${RULES[k]}</div>`:none}<h4>محتواها</h4>${BODY(G)}</div>`).join('')}</section>
+
+  <section class="spane" data-tab="imp" role="tabpanel" hidden><h3>استيراد المحتوى من Excel أو CSV</h3>
   <p class="note">نزّل القالب، واكتب كل سؤال أو جولة في صف، ثم ارفعه هنا. الأنواع: مزاد، من أنا، رتّب، أقرب رقم، فيديو، صورة مترابطة، ولا كلمة. كل صف له فئة وصعوبة، والبرنامج يسحب منها عشوائيًا بدون تكرار.</p>
   <div class="row"><button data-a="tplX">تنزيل القالب (Excel)</button><button data-a="tplC">تنزيل القالب (CSV)</button></div>
   <div class="row" style="margin-top:6px"><label>الملف <input type="file" id="impF" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
    <select id="impM" aria-label="طريقة الاستيراد"><option value="add">إضافة إلى الموجود</option>${progStarted()?'':'<option value="rep">استبدال الأنواع الموجودة في الملف</option>'}</select></div>
   <div id="impR"></div>
-  <h3>الجلسة والقالب</h3><div class="g"><label>اسم الجلسة<input id="sName" value="${esc(S.name||'')}" placeholder="مثل: مسابقة الخميس – الحلقة"></label><label>اسم القالب (الأسئلة والفقرات والبرنامج)<input id="tName" value="${esc(S.tplName||'')}" placeholder="مثل: قالب رمضان"></label></div>
-  <p class="note">${S.rehearsal?'هذي بروفة: التعديلات هنا تبقى داخل البروفة، وما تنحفظ في أي قالب.':'الأسئلة ومحتوى الفقرات والبرنامج تنحفظ في القالب، وتقدر تستخدمه في جلسة جديدة من صفحة «جلساتي».'}</p>
-  <h3>برنامج المسابقة</h3><p class="note">${progStarted()?'المسابقة بدأت: تقدر تعدّل أو تحذف العناصر اللي ما بدأت فقط، وتضيف عناصر في الآخر. ما فيه إعادة ترتيب أثناء المسابقة.':'اختر قالبًا جاهزًا بعدد العناصر، ثم عدّل الترتيب بالأسهم. كل عنصر سؤال مزاد أو فقرة، وله مضاعف لجوائزه.'}</p>
-  ${progStarted()?'':`<div class="row"><label>عدد العناصر <input id="pgN" type="number" min="1" max="40" value="${S.prog.length}" style="width:90px"></label><button data-a="pgTpl" data-k="qs">قالب: سؤال ثم فقرة</button><button data-a="pgTpl" data-k="qqs">قالب: سؤالين ثم فقرة</button></div>`}
-  <div id="pgedit"></div><div id="pgsum"></div>
-  <h3 style="margin-top:16px">أسئلة المزاد</h3><p class="note">الأسئلة المكتوبة أمثلة تجريبية، استبدلها بأسئلتكم. الجائزة هنا قبل المضاعف.</p><div id="bkedit"></div>
-  <h3 style="margin-top:14px">بنك كلمات «ولا كلمة»</h3><p class="note">افصل بين الكلمات بفاصلة أو سطر جديد. الكلمة ما تتكرر بين الفرق في نفس المسابقة${S.usedWords&&S.usedWords.length?` (استُخدمت ${S.usedWords.length} كلمة حتى الآن)`:''}.</p><textarea id="sw" rows="3">${esc(S.words.join('، '))}</textarea>
-  <h3 style="margin-top:18px">إعدادات الفقرات الجديدة</h3><div class="g">
-   <label>نقاط الإجابة الصحيحة<input id="cfPts" type="number" min="1" value="${S.cfg.pts}"></label>
-   <label>خصم الإجابة الخاطئة في فقرات الجرس<input id="cfPen" type="number" min="0" value="${S.cfg.pen}"></label>
-   <label>«من أنا؟»: نقاط أكثر للإجابة بتلميحات أقل<select id="cfWho"><option value="0" ${S.cfg.whoDecr?'':'selected'}>لا</option><option value="1" ${S.cfg.whoDecr?'selected':''}>نعم</option></select></label>
-   <label>مدة «بنك الكلمات» بالثواني<input id="cfWbSec" type="number" min="15" value="${S.cfg.wbSec}"></label>
-   <label>حرف الوسط المميّز يعطي نقاطًا إضافية<select id="cfWbB"><option value="1" ${S.cfg.wbBonus?'selected':''}>نعم</option><option value="0" ${S.cfg.wbBonus?'':'selected'}>لا</option></select></label>
-   <label>نقاط الحرف المميّز<input id="cfWbBP" type="number" min="0" value="${S.cfg.wbBonusPts}"></label>
-   <label>مدة «رتّب» بالثواني<input id="cfOrdSec" type="number" min="10" value="${S.cfg.ordSec}"></label>
-   <label>مدة «أقرب رقم» بالثواني<input id="cfNumSec" type="number" min="10" value="${S.cfg.numSec}"></label>
-   <label>مدة دور «ولا كلمة» بالثواني<input id="cfWlSec" type="number" min="15" value="${S.cfg.wlSec}"></label>
-   <label>موافقة المقدّم على كل جوال قبل ما يلعب<select id="cfAppr"><option value="0" ${S.cfg.approval?'':'selected'}>لا (افتراضي)</option><option value="1" ${S.cfg.approval?'selected':''}>نعم</option></select></label>
-   <label>التعادل في ترتيب الفقرة<select id="cfTie"><option value="share" ${S.cfg.tie==='share'?'selected':''}>المتعادلون ياخذون نفس المركز والجائزة</option><option value="manual" ${S.cfg.tie==='manual'?'selected':''}>المقدم يحسم التعادل يدويًا</option></select></label>
-   <label>الكلمة المكررة بين فريقين<select id="cfWbDup"><option value="both" ${S.cfg.wbDup==='both'?'selected':''}>تُحسب للفريقين</option><option value="cancel" ${S.cfg.wbDup==='cancel'?'selected':''}>تُلغى عند الجميع</option></select></label></div>
-  <h3>محتوى الفقرات</h3><p class="note">كل عنصر هنا جولة. المحتوى المكتوب أمثلة تجريبية، استبدلوه بمحتواكم.</p>
-  <p class="res" style="font-size:15px">تنبيه: المقاطع والصور اللي ترفعونها هنا تنحذف تلقائيًا من خادم المسابقة بعد ${MEDIA_DAYS} يوم من رفعها. الروابط الخارجية (مثل يوتيوب) ما تتأثر. الملف القريب من الحذف أو المحذوف يظهر عليه تنبيه.</p><div id="cedit"></div>
-  <div class="row" style="margin-top:16px"><button class="pri" data-a="saveSet">حفظ</button><button data-a="closeOv">إغلاق</button><button class="hot" data-a="newGame" style="margin-inline-start:auto">مسابقة جديدة (تصفير الأرصدة)</button></div></div>`;
-  $('#ov').classList.add('on');
+  <h3>القالب</h3><div class="g"><label>اسم القالب (الأسئلة والفقرات والبرنامج)<input id="tName" value="${esc(S.tplName||'')}" placeholder="مثل: قالب رمضان"></label></div>
+  <p class="note">${S.rehearsal?'هذي بروفة: التعديلات هنا تبقى داخل البروفة، وما تنحفظ في أي قالب.':'القالب يتحدّث تلقائيًا كل ما تضغط «حفظ»: الأسئلة ومحتوى الفقرات والبرنامج. وتقدر تستخدمه في جلسة جديدة من صفحة «جلساتي».'}</p></section>
+
+  <section class="spane" data-tab="sess" role="tabpanel" hidden><h3>الجلسة</h3><div class="g"><label>اسم الجلسة<input id="sName" value="${esc(S.name||'')}" placeholder="مثل: مسابقة الخميس – الحلقة"></label></div>
+  <div class="danger"><h3>منطقة الخطر</h3><p class="note">«مسابقة جديدة» ترجّع أرصدة كل الفرق للرصيد الابتدائي، وتمسح تقدّم البرنامج والسجل. الأسئلة والمحتوى والإعدادات تبقى، وتنحفظ تعديلاتك الحالية قبلها.</p>
+   <label>للتأكيد اكتب كلمة «تصفير»<input id="rstIn" autocomplete="off" placeholder="تصفير"></label>
+   <div class="row" style="margin-top:10px"><button class="hot" data-a="newGame">مسابقة جديدة (تصفير الأرصدة)</button></div></div></section>
+  </div>
+  <div class="sfoot"><span id="setDirty" class="sdirty" hidden>● تغييرات غير محفوظة</span><button class="pri" data-a="saveSet">حفظ</button><button data-a="setClose" id="setCloseB">إغلاق</button></div></div>`;
+  const ov=$('#ov');ov.classList.add('on');
+  if(!ov._setL){ov._setL=1;
+    const dirt=e=>{const t=e.target;if(!t.closest||!t.closest('.setw'))return;if(t.id==='sw')drawProgSum();if(t.closest('.sfilt')||t.id==='rstIn')return;markDirty()};
+    ov.addEventListener('input',dirt);ov.addEventListener('change',dirt);
+    ov.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.ok;if(k){if(e.target.open)setOpenK.add(k);else setOpenK.delete(k)}},true)}
   const sync=()=>{const v=+$('#sn').value;document.querySelectorAll('[data-ti]').forEach(l=>l.style.display=+l.dataset.ti<v?'':'none')};$('#sn').onchange=sync;sync();
   cDraft=JSON.parse(JSON.stringify(S.content));Object.values(cDraft).forEach(a=>Array.isArray(a)&&a.forEach((r,i)=>r._o=i));
-  pDraft=JSON.parse(JSON.stringify(S.prog));bDraft=S.bank.map((b,i)=>({...b,_o:i}));drawContent();drawProg();drawBank()}
+  pDraft=JSON.parse(JSON.stringify(S.prog));bDraft=S.bank.map((b,i)=>({...b,_o:i}));drawContent();drawProg();drawBank();
+  const h=new URLSearchParams(location.hash.slice(1)),t0=h.get('tab')||ls.get('souq-set-tab')||'teams',sg=h.get('seg');
+  setTab(t0,t0==='segs'&&sg!=null&&sg!==''?+sg:null)}
 let pDraft=[],bDraft=[];
 const progStarted=()=>S.step>0||Object.keys(S.st||{}).length>0;
 const progLocked=id=>!!S.st[id]||kOf(S.step)===id;
 function drawProg(){const el=$('#pgedit');if(!el)return;const P=pDraft,lockAll=progStarted(),cnt={},occ={};let qc=0;
   P.forEach(x=>{if(x.type==='s')cnt[x.seg]=(cnt[x.seg]||0)+1});
   const opts=it=>`<option value="q" ${it.type==='q'?'selected':''}>سؤال مزاد</option>`+SEGS.map((G,k)=>`<option value="s${k}" ${it.type==='s'&&it.seg===k?'selected':''}>فقرة: ${esc(G.t)}</option>`).join('');
-  el.innerHTML=P.map((it,i)=>{const lk=progLocked(it.id),x=S.st[it.id];let name;
+  el.innerHTML=P.map((it,i)=>{const lk=progLocked(it.id),x=S.st[it.id],ok='p:'+it.id;let name;
     if(it.type==='q')name='السؤال '+(++qc);else{occ[it.seg]=(occ[it.seg]||0)+1;name=SEGS[it.seg].t+(cnt[it.seg]>1?` (${occ[it.seg]})`:'')}
-    const stat=kOf(S.step)===it.id?'الحالي':x&&x.skip?'متخطّى':x&&(x.done||x.aw)?'انتهى':x?'بدأ':'';
-    return `<div class="prow ${it.type}"><span class="pn">${i+1}</span><b>${esc(name)}</b>${stat?`<span class="chip">${stat}</span>`:''}
-     <select data-pg="${i}" data-pf="type" ${lk?'disabled':''} aria-label="نوع العنصر ${i+1}">${opts(it)}</select>
+    const stat=kOf(S.step)===it.id?'الحالي':x&&x.skip?'متخطّى':x&&(x.done||x.aw)?'انتهى':x?'بدأ':'',flt=[it.cat,it.diff].filter(Boolean).join(' · ');
+    return `<details class="prow ${it.type}" data-ok="${ok}"${isOpenK(ok)}><summary><span class="pn">${i+1}</span><b>${esc(name)}</b><span class="mc">×${+it.mult||1}</span>${flt?`<span class="mc">${esc(flt)}</span>`:''}${stat?`<span class="mc st">${stat}</span>`:''}</summary>
+     <div class="pbody"><select data-pg="${i}" data-pf="type" ${lk?'disabled':''} aria-label="نوع العنصر ${i+1}">${opts(it)}</select>
      ${pgFilters(it,i,lk)}
      <select data-pg="${i}" data-pf="mult" ${lk?'disabled':''} aria-label="مضاعف جوائز العنصر ${i+1}">${[1,2,3].map(v=>`<option value="${v}" ${(+it.mult||1)===v?'selected':''}>الجوائز ×${v}</option>`).join('')}</select>
      <button data-a="pgUp" data-i="${i}" ${lockAll||i===0?'disabled':''} aria-label="تحريك العنصر ${i+1} لأعلى">▲</button><button data-a="pgDn" data-i="${i}" ${lockAll||i===P.length-1?'disabled':''} aria-label="تحريك العنصر ${i+1} لأسفل">▼</button>
-     <button class="hot" data-a="pgDel" data-i="${i}" ${lk?'disabled':''}>حذف</button></div>`}).join('')+
+     <button class="hot" data-a="pgDel" data-i="${i}" ${lk?'disabled':''}>حذف</button></div></details>`}).join('')+
    `<div class="row" style="margin-top:8px"><button data-a="pgAdd" data-k="q">+ سؤال مزاد</button><button data-a="pgAdd" data-k="s">+ فقرة</button></div>`;
   drawProgSum()}
 /* فئات البنك المتاحة لنوع العنصر (لقائمة الاختيار) */
@@ -902,45 +982,62 @@ function catsFor(it){const rows=it.type==='q'?bDraft:(CONTENT_MODES.includes(SEG
 function pgFilters(it,i,lk){const cats=catsFor(it);if(!cats)return'';const cur=it.cat||'';const all=cur&&!cats.some(c=>normAr(c)===normAr(cur))?[...cats,cur]:cats;
   return `<select data-pg="${i}" data-pf="cat" ${lk?'disabled':''} aria-label="فئة العنصر ${i+1}"><option value="">أي فئة</option>${all.map(c=>`<option ${normAr(c)===normAr(cur)?'selected':''}>${esc(c)}</option>`).join('')}</select>
    <select data-pg="${i}" data-pf="diff" ${lk?'disabled':''} aria-label="صعوبة العنصر ${i+1}"><option value="">أي صعوبة</option>${DIFFS.map(d=>`<option ${it.diff===d?'selected':''}>${d}</option>`).join('')}</select>`}
+const wordsNow=()=>{const t=$('#sw');return(t?t.value:S.words.join('،')).split(/[،,\n]/).map(x=>x.trim()).filter(Boolean)};
 function drawProgSum(){const el=$('#pgsum');if(!el)return;const P=pDraft,nq=P.filter(x=>x.type==='q').length,ss=P.filter(x=>x.type==='s'),W=[];
-  if(nq>bDraft.length)W.push(`البرنامج فيه ${nq} سؤال مزاد، والبنك فيه ${bDraft.length} فقط. أضف ${nq-bDraft.length} سؤال تحت.`);
+  const segK=md=>SEGS.findIndex(G=>G.mode===md);
+  if(nq>bDraft.length)W.push({t:`البرنامج فيه ${nq} سؤال مزاد، والبنك فيه ${bDraft.length} فقط. أضف ${nq-bDraft.length} سؤال في «أسئلة المزاد».`,go:'bank'});
   const by={};ss.forEach(x=>{const md=SEGS[x.seg].mode;if(CONTENT_MODES.includes(md))by[md]=(by[md]||0)+1});
   Object.entries(by).forEach(([md,n])=>{const L=(cDraft[md]||[]).length,t=SEGS.find(G=>G.mode===md).t;
-    if(!L)W.push(`فقرة «${t}» ما فيها محتوى.`);else if(n>L)W.push(`فقرة «${t}» تظهر ${n===2?"مرتين":n+" مرات"}، ومحتواها ${L} جولة فقط (كل ظهور يحتاج جولة على الأقل).`)});
+    if(!L)W.push({t:`فقرة «${t}» ما فيها محتوى.`,go:'seg:'+segK(md)});else if(n>L)W.push({t:`فقرة «${t}» تظهر ${n===2?"مرتين":n+" مرات"}، ومحتواها ${L} جولة فقط (كل ظهور يحتاج جولة على الأقل).`,go:'seg:'+segK(md)})});
+  if(ss.some(x=>SEGS[x.seg].mode==='wl')&&!wordsNow().length)W.push({t:'فقرة «ولا كلمة» ما فيها كلمات.',go:'seg:'+segK('wl')});
   /* نقص في فئة أو صعوبة محددة */
   const need={};P.forEach(x=>{if(!x.cat&&!x.diff)return;const rows=x.type==='q'?bDraft:(CONTENT_MODES.includes(SEGS[x.seg].mode)?cDraft[SEGS[x.seg].mode]||[]:null);if(!rows)return;
-    const key=(x.type==='q'?'أسئلة المزاد':'«'+SEGS[x.seg].t+'»')+' · '+[x.cat,x.diff].filter(Boolean).join(' · ');need[key]=need[key]||{n:0,have:rows.filter(r=>rowFits(r,x)).length};need[key].n++});
-  Object.entries(need).forEach(([k,o])=>{if(o.n>o.have)W.push(`${k}: مطلوب ${o.n} والموجود ${o.have}. الباقي يُسحب من غير التصنيف.`)});
+    const key=(x.type==='q'?'أسئلة المزاد':'«'+SEGS[x.seg].t+'»')+' · '+[x.cat,x.diff].filter(Boolean).join(' · ');need[key]=need[key]||{n:0,have:rows.filter(r=>rowFits(r,x)).length,go:x.type==='q'?'bank':'seg:'+x.seg};need[key].n++});
+  Object.entries(need).forEach(([k,o])=>{if(o.n>o.have)W.push({t:`${k}: مطلوب ${o.n} والموجود ${o.have}. الباقي يُسحب من غير التصنيف.`,go:o.go})});
   const riyal=ss.reduce((a,x)=>a+SEG_PURSE*(+x.mult||1),0),dur=nq*EST_Q+ss.length*EST_S,hh=Math.floor(dur/60),mm=dur%60;
   el.innerHTML=`<div class="psum"><div><b>${nq}</b> سؤال مزاد · <b>${ss.length}</b> فقرة</div>
    <div>الريالات المتوقع ضخها من الفقرات: <b>${fmt(riyal)}</b> ريال</div>
    <div>المدة المتوقعة: تقريبًا <b>${dur}</b> دقيقة${hh?` (${hh} ساعة${mm?' و'+mm+' دقيقة':''})`:''}</div>
-   ${W.length?`<ul>${W.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'<div class="okk">✓ البنك والمحتوى يكفون البرنامج</div>'}</div>`}
+   ${W.length?`<ul>${W.map(w=>`<li><button class="lnk" data-a="setGo" data-k="${w.go}">${esc(w.t)} <span aria-hidden="true">←</span></button></li>`).join('')}</ul>`:'<div class="okk">✓ البنك والمحتوى يكفون البرنامج</div>'}</div>`;
+  drawSegCards(W);
+  const dot=(k,on)=>{const d=$('#sdot-'+k);if(d)d.hidden=!on};
+  dot('prog',W.length>0);dot('bank',W.some(w=>w.go==='bank'));dot('segs',!!document.querySelector('.segc.bad'))}
+function drawSegCards(W){const el=$('#segCards');if(!el)return;const use={};pDraft.forEach(x=>{if(x.type==='s')use[x.seg]=(use[x.seg]||0)+1});
+  el.innerHTML=SEGS.map((G,k)=>{const md=G.mode,cm=CONTENT_MODES.includes(md),n=cm?(cDraft[md]||[]).length:md==='wl'?wordsNow().length:0;
+    const bad=W.some(w=>w.go==='seg:'+k)||((cm||md==='wl')&&!n),info=cm?`${n} جولة`:md==='wl'?`${n} كلمة`:'بدون محتوى';
+    return `<button class="segc${bad?' bad':''}" data-a="segOpen" data-k="${k}"><b>${esc(G.t)}</b><span>${info}${use[k]?` · في البرنامج ×${use[k]}`:' · مو في البرنامج'}</span>${bad?`<i class="sbadge">⚠ ${n?'المحتوى أقل من حاجة البرنامج':'ما فيها محتوى'}</i>`:''}</button>`}).join('')}
+const bkSum=(b,i)=>`<span class="pn">${i+1}</span><span class="bq">${esc(shortTx(b.q)||'سؤال بدون نص')}</span><span class="mc">${esc(b.c||'بدون فئة')}</span><span class="mc">${esc(b.d||'')}</span><span class="mc">${fmt(+b.p||0)}</span>`;
 function drawBank(){const el=$('#bkedit');if(!el)return;const used=new Set(Object.values(S.st||{}).filter(x=>x&&x.bids&&x.bi!=null).map(x=>x.bi));
-  el.innerHTML=bDraft.map((b,i)=>`<div class="bk"><input data-bf="${i}.c" value="${esc(b.c)}" aria-label="الفئة ${i+1}" placeholder="الفئة"><select data-bf="${i}.d" aria-label="الصعوبة">${['سهل','متوسط','صعب'].map(x=>`<option ${x===b.d?'selected':''}>${x}</option>`).join('')}</select><input data-bf="${i}.p" type="number" value="${esc(b.p)}" aria-label="الجائزة"><input data-bf="${i}.q" value="${esc(b.q)}" placeholder="نص السؤال ${i+1}"><input data-bf="${i}.a" value="${esc(b.a)}" placeholder="الإجابة">${b._o!=null&&used.has(b._o)?'<span class="note">مستخدم</span>':`<button class="hot" data-a="bkDel" data-i="${i}" aria-label="حذف السؤال ${i+1}">حذف</button>`}</div>`).join('')+
+  const cats=[...new Map(bDraft.map(b=>String(b.c||'').trim()).filter(Boolean).map(c=>[normAr(c),c])).values()];
+  if(bkF.c&&!cats.some(c=>normAr(c)===normAr(bkF.c)))bkF.c='';
+  const vis=b=>(!bkF.c||normAr(String(b.c||'').trim())===normAr(bkF.c))&&(!bkF.d||b.d===bkF.d),shown=bDraft.filter(vis).length;
+  const fl=$('#bkFil');if(fl)fl.innerHTML=`<b>${bDraft.length} سؤال${shown!==bDraft.length?` · المعروض ${shown}`:''}</b><select id="bkFc" aria-label="تصفية بالفئة"><option value="">كل الفئات</option>${cats.map(c=>`<option ${normAr(c)===normAr(bkF.c)?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="bkFd" aria-label="تصفية بالصعوبة"><option value="">كل الصعوبات</option>${DIFFS.map(d=>`<option ${bkF.d===d?'selected':''}>${d}</option>`).join('')}</select>`;
+  el.innerHTML=bDraft.map((b,i)=>{const ok='b:'+rowKey(b);return `<details class="bkc" data-ok="${ok}"${isOpenK(ok)}${vis(b)?'':' hidden'}><summary id="bks${i}">${bkSum(b,i)}</summary><div class="bk"><input data-bf="${i}.c" value="${esc(b.c)}" aria-label="الفئة ${i+1}" placeholder="الفئة"><select data-bf="${i}.d" aria-label="الصعوبة">${['سهل','متوسط','صعب'].map(x=>`<option ${x===b.d?'selected':''}>${x}</option>`).join('')}</select><input data-bf="${i}.p" type="number" value="${esc(b.p)}" aria-label="الجائزة"><input data-bf="${i}.q" value="${esc(b.q)}" placeholder="نص السؤال ${i+1}"><input data-bf="${i}.a" value="${esc(b.a)}" placeholder="الإجابة">${b._o!=null&&used.has(b._o)?'<span class="note">مستخدم</span>':`<button class="hot" data-a="bkDel" data-i="${i}" aria-label="حذف السؤال ${i+1}">حذف</button>`}</div></details>`}).join('')+
    `<button data-a="bkAdd" style="margin-top:6px">إضافة سؤال مزاد</button>`;drawProgSum()}
 let cDraft={vid:[],who:[],ord:[],img:[],num:[]};
-function drawContent(){const el=$('#cedit');if(!el)return;const D=cDraft;
+const cSum=(k,r,i)=>{const t={vid:r.q,who:r.name,ord:r.q,img:r.a,num:r.q}[k];return `<span class="pn">${i+1}</span><span class="bq">${esc(shortTx(t)||'جولة بدون نص')}</span>${r.c?`<span class="mc">${esc(r.c)}</span>`:''}${r.d?`<span class="mc">${esc(r.d)}</span>`:''}`};
+function drawContent(){if(!$('#ce-vid'))return;const D=cDraft;
   const cd=(k,i,r)=>`<span class="cdrow"><input data-cf="${k}.${i}.c" placeholder="الفئة" value="${esc(r.c||'')}" aria-label="فئة الجولة ${i+1}"><select data-cf="${k}.${i}.d" aria-label="صعوبة الجولة ${i+1}"><option value="">الصعوبة</option>${DIFFS.map(d=>`<option ${r.d===d?'selected':''}>${d}</option>`).join('')}</select></span>`;
-  const sec=(k,title,rows,add)=>`<details class="tool" open><summary>${title} (${rows.length} جولة)</summary>${rows.join('')}<button data-a="cAdd" data-k="${k}" style="margin-top:8px">${add}</button></details>`;
+  const sec=(k,title,rows,add)=>{const c=$('#ce-'+k);if(c)c.innerHTML=`<p class="note"><b>${rows.length}</b> جولة</p>${rows.join('')}<button data-a="cAdd" data-k="${k}" style="margin-top:8px">${add}</button>`;return''};
+  const crow=(k,i,r)=>{const ok='c:'+k+':'+rowKey(r);return `<details class="crow" data-ok="${ok}"${isOpenK(ok)}><summary id="cs-${k}-${i}">${cSum(k,r,i)}</summary><div class="cbody">`};
   const del=(k,i)=>`<button class="hot" data-a="cDel" data-k="${k}" data-i="${i}">حذف</button>`;
   D.img=D.img||[];D.num=D.num||[];
-  el.innerHTML=
-   sec('vid','ركّز في الفيديو',D.vid.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('vid',i,r)}
+  
+   sec('vid','ركّز في الفيديو',D.vid.map((r,i)=>`${crow('vid',i,r)}${cd('vid',i,r)}
      <input id="cv${i}u" data-cf="vid.${i}.url" dir="ltr" placeholder="رابط المقطع: mp4 أو يوتيوب" value="${esc(r.url)}">
      <label class="note">أو ارفع المقطع (حتى 25 ميجا): <input type="file" accept="video/*" data-up="vid.${i}.url"></label><span class="note" id="up-vid-${i}-url"></span>${mediaBadge(r.url)}
-     <input id="cv${i}q" data-cf="vid.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><input id="cv${i}a" data-cf="vid.${i}.a" placeholder="الإجابة الصحيحة" value="${esc(r.a)}">${del('vid',i)}</div>`),'إضافة مقطع')+
-   sec('who','من أنا؟',D.who.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('who',i,r)}
+     <input id="cv${i}q" data-cf="vid.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><input id="cv${i}a" data-cf="vid.${i}.a" placeholder="الإجابة الصحيحة" value="${esc(r.a)}">${del('vid',i)}</div></details>`),'إضافة مقطع')+
+   sec('who','من أنا؟',D.who.map((r,i)=>`${crow('who',i,r)}${cd('who',i,r)}
      <input id="cw${i}n" data-cf="who.${i}.name" placeholder="اسم الشخصية" value="${esc(r.name)}">
-     <textarea id="cw${i}h" data-cf="who.${i}.hints" rows="4" placeholder="التلميحات بالترتيب، كل تلميح في سطر">${esc(r.hints)}</textarea>${del('who',i)}</div>`),'إضافة شخصية')+
-   sec('ord','رتّب',D.ord.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('ord',i,r)}
+     <textarea id="cw${i}h" data-cf="who.${i}.hints" rows="4" placeholder="التلميحات بالترتيب، كل تلميح في سطر">${esc(r.hints)}</textarea>${del('who',i)}</div></details>`),'إضافة شخصية')+
+   sec('ord','رتّب',D.ord.map((r,i)=>`${crow('ord',i,r)}${cd('ord',i,r)}
      <input id="co${i}q" data-cf="ord.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><span class="note">الخيارات الخمسة بترتيبها الصحيح:</span>
-     ${[0,1,2,3,4].map(j=>`<input id="co${i}o${j}" data-cf="ord.${i}.o.${j}" placeholder="${j+1}" value="${esc((r.o||[])[j]||'')}">`).join('')}${del('ord',i)}</div>`),'إضافة سؤال ترتيب')+
-   sec('img','الصورة المترابطة',D.img.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('img',i,r)}<span class="note">الصور بترتيب كشفها (4 أو 5 صور). ارفع الصورة أو حط رابطها:</span>
+     ${[0,1,2,3,4].map(j=>`<input id="co${i}o${j}" data-cf="ord.${i}.o.${j}" placeholder="${j+1}" value="${esc((r.o||[])[j]||'')}">`).join('')}${del('ord',i)}</div></details>`),'إضافة سؤال ترتيب')+
+   sec('img','الصورة المترابطة',D.img.map((r,i)=>`${crow('img',i,r)}${cd('img',i,r)}<span class="note">الصور بترتيب كشفها (4 أو 5 صور). ارفع الصورة أو حط رابطها:</span>
      ${[0,1,2,3,4].map(j=>`<div class="imgrow">${(r.imgs||[])[j]?`<img src="${esc(r.imgs[j])}" alt="">`:'<span class="ph0">'+(j+1)+'</span>'}<input id="ci${i}u${j}" data-cf="img.${i}.imgs.${j}" dir="ltr" placeholder="رابط الصورة ${j+1}" value="${esc((r.imgs||[])[j]||'')}"><input type="file" accept="image/*" data-up="img.${i}.imgs.${j}" aria-label="رفع الصورة ${j+1}"><span class="note" id="up-img-${i}-imgs-${j}"></span>${mediaBadge((r.imgs||[])[j])}</div>`).join('')}
-     <input id="ci${i}a" data-cf="img.${i}.a" placeholder="الإجابة: الرابط بين الصور أو الشخصية" value="${esc(r.a)}">${del('img',i)}</div>`),'إضافة جولة صور')+
-   sec('num','أقرب رقم',D.num.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('num',i,r)}
-     <input id="cn${i}q" data-cf="num.${i}.q" placeholder="سؤال جوابه رقم" value="${esc(r.q)}"><input id="cn${i}n" data-cf="num.${i}.n" inputmode="decimal" placeholder="الرقم الصحيح" value="${esc(r.n)}">${del('num',i)}</div>`),'إضافة سؤال رقم');drawProgSum();checkMedia([...D.vid.map(r=>r.url),...D.img.flatMap(r=>r.imgs||[])])}
+     <input id="ci${i}a" data-cf="img.${i}.a" placeholder="الإجابة: الرابط بين الصور أو الشخصية" value="${esc(r.a)}">${del('img',i)}</div></details>`),'إضافة جولة صور')+
+   sec('num','أقرب رقم',D.num.map((r,i)=>`${crow('num',i,r)}${cd('num',i,r)}
+     <input id="cn${i}q" data-cf="num.${i}.q" placeholder="سؤال جوابه رقم" value="${esc(r.q)}"><input id="cn${i}n" data-cf="num.${i}.n" inputmode="decimal" placeholder="الرقم الصحيح" value="${esc(r.n)}">${del('num',i)}</div></details>`),'إضافة سؤال رقم');drawProgSum();checkMedia([...D.vid.map(r=>r.url),...D.img.flatMap(r=>r.imgs||[])])}
 /* عمر الملفات المرفوعة: تنحذف من الخادم بعد MEDIA_DAYS يوم */
 const MEDIA_DAYS=120,MEDIA_WARN=14,mediaGone={};
 const isOurMedia=u=>!!(API_BASE&&u&&String(u).startsWith(API_BASE.replace(/\/$/,'')+'/media/'));
@@ -1274,6 +1371,7 @@ async function Host(){
   DB.listen(base+'/members',v=>{MEM=v||{};render();if($('#ov').classList.contains('on')&&$('#memList'))drawMembers()});
   subBuzz();subAns();render();
   if(legacy){DB.write(base+'/host',null);toast('تم نقل الجلسة للشكل الجديد')}
+  if(/(^#|&)tab=/.test(location.hash))openSet();
   if(P.get('take'))history.replaceState(null,'',`?r=host&g=${code}`);
   setInterval(()=>{const g=segOf();if(!g||!g.s.rd)return;const rd=g.s.rd,late=rd.endsAt&&DB.now()>rd.endsAt+1500;
     if(READONLY)return;
@@ -1282,7 +1380,7 @@ async function Host(){
     else if(g.G.mode==='num'&&!rd.done&&late){snap();numFinish(g.s,rd);render()}},500);
   setInterval(()=>{const T=S.timer;if(!T.endsAt)return;const r=rem(T);const k=$('#tmk'),b=$('#tmb');if(k)k.textContent=r;if(b)b.style.width=(T.total?r/T.total*100:0)+'%';
     if(r<=0&&!READONLY){T.endsAt=null;T.left=0;SFX.end();render()}},250);
-  addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').classList.remove('on')});
+  addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#ov').classList.contains('on'))return;if(setIsOpen()){const b=$('#setCloseB');if(b)hostAct('setClose',{},b);return}$('#ov').classList.remove('on')});
 }
 
 /* ================================================================
