@@ -407,7 +407,11 @@ async function initDB(){
     DB={live:true,uid:null,isGoogle:false,userName:'',
       async signInAnon(){if(!auth.currentUser)await auth.signInAnonymously();setUser(auth.currentUser);return true},
       async signInGoogle(){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-        try{await auth.signInWithPopup(pr)}catch(e){if(/popup/i.test(e.code||''))await auth.signInWithRedirect(pr);else throw e}setUser(auth.currentUser);return DB.isGoogle},
+        /* الدخول بنافذة منبثقة فقط: التحويل (redirect) ما يشتغل لأن نطاق الموقع غير نطاق Firebase، والمتصفحات الحديثة تعزل التخزين بينهم */
+        try{await auth.signInWithPopup(pr)}catch(e){const c=e.code||'';
+          if(c==='auth/popup-blocked')throw {code:'المتصفح منع نافذة الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع، أو افتحه في Chrome أو Safari، ثم حاول مرة ثانية'};
+          if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')throw {code:'تم إغلاق نافذة الدخول قبل الإكمال'};
+          throw e}setUser(auth.currentUser);return DB.isGoogle},
       async signOut(){await auth.signOut();setUser(null)},
       async idToken(){return auth.currentUser?auth.currentUser.getIdToken():''},
       write:(p,v)=>db.ref(p).set(v===undefined?null:v).catch(e=>{toast(denied(e)?'ما عندك صلاحية لهذا التعديل':'تعذّر الحفظ: '+e.message);throw e}),
