@@ -200,6 +200,8 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .pick{display:grid;gap:10px}.pick button{min-height:64px;font-size:22px;border-inline-start:10px solid var(--c);justify-content:flex-start}
 .land{max-width:560px;margin:auto;padding:32px 18px;display:grid;gap:16px}
 .land h1{font-size:44px}.land h1 b{color:var(--gold)}
+.rhb{display:inline-block;background:#f08c00;color:#1b1200;font-weight:800;border-radius:99px;padding:2px 12px;font-size:14px}
+.disp .rhb{font-size:1.2vw;padding:.2vw 1vw;margin-top:.3vw}
 .mine{max-width:920px;margin:auto;padding:24px 16px 60px;display:grid;gap:16px}.mine h1{font-size:40px}.mine h1 b{color:var(--gold)}
 .mine .box{display:grid;gap:10px}.scard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--pan);display:grid;gap:6px}
 .scard .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.scard .top b{font-size:20px;flex:1 1 200px}.scard .cd{direction:ltr;font-weight:700;color:var(--gold)}
@@ -507,7 +509,7 @@ async function wbJudge(){const g=segOf();if(!g)return;const rd=g.s.rd;const W=wb
   if(!aiOk)toast(API_BASE?'تعذّر الوصول للذكاء الاصطناعي، راجع الكلمات واحكم يدويًا':'خادم الذكاء الاصطناعي غير مضبوط، احكم يدويًا');render()}
 
 function publish(){ensureCur();
-  const m=meta(S.step),nx=S.step<NS()?lab(S.step+1):null,p={code,mute:!!S.mute,report:m.k==='end'?S.reportId||null:null,early:m.k==='end'&&S.endedEarly?S.endedEarly:null,nQ:S.prog.filter(x=>x.type==='q').length,nS:S.prog.filter(x=>x.type==='s').length,next:nx,mult:m.mult||1,teams:S.teams.map(t=>({name:t.name,bal:t.bal})),step:S.step,label:lab(S.step),kind:m.k,timer:S.timer,inc:S.inc,
+  const m=meta(S.step),nx=S.step<NS()?lab(S.step+1):null,p={code,rehearsal:!!S.rehearsal,mute:!!S.mute,report:m.k==='end'?S.reportId||null:null,early:m.k==='end'&&S.endedEarly?S.endedEarly:null,nQ:S.prog.filter(x=>x.type==='q').length,nS:S.prog.filter(x=>x.type==='s').length,next:nx,mult:m.mult||1,teams:S.teams.map(t=>({name:t.name,bal:t.bal})),step:S.step,label:lab(S.step),kind:m.k,timer:S.timer,inc:S.inc,
     buzz:{open:S.buzzOpen,round:S.buzzRound,block:S.buzzBlock,lock:S.buzzLock},order:order(),ans:{open:S.ansOpen,round:S.ansRound,prompt:S.ansPrompt},answers:S.ansShow?answers():null};
   if(m.k==='q'){const q=st(S.step),B=S.bank[m.n]||{},L=lead(q);
     p.q={n:m.ord-1,r:q.r,cat:q.r>=1?B.c:null,diff:q.r>=2?B.d:null,prize:q.r>=3?prizeOf(m):null,bid:q.sold?null:L,sold:q.sold,owner:q.owner,paid:q.paid,
@@ -680,9 +682,9 @@ function rEnd(){const r=ranked(S.teams),w=r.filter(t=>t.place===1),E=S.endedEarl
   ${E?`<p class="note">انتهت بعد «${esc(E.after)}»، ولُعب ${E.played} من ${E.total} عنصر.</p>`:''}
   ${podiumHTML(S.teams,'hpod')}
   <div class="pod">${r.map(t=>`<div style="--c:${COLORS[t.i]}"><span>${t.place}. ${esc(t.name)}</span><span>${fmt(t.bal)} ريال</span></div>`).join('')}</div>
-  <div class="box" style="margin-top:14px"><h3>تقرير المسابقة</h3><p class="note">صفحة برابط تقدر تشاركه: الترتيب ورسم الأرصدة وأبرز لحظات المزاد، بدون رموز الفرق ولا نصوص الأسئلة.</p>
+  ${S.rehearsal?'<div class="box" style="margin-top:14px"><p class="note">انتهت البروفة. التقرير ما يتسوّى في البروفة. تقدر تحذفها من زر «إنهاء البروفة وحذفها» فوق.</p></div>':`<div class="box" style="margin-top:14px"><h3>تقرير المسابقة</h3><p class="note">صفحة برابط تقدر تشاركه: الترتيب ورسم الأرصدة وأبرز لحظات المزاد، بدون رموز الفرق ولا نصوص الأسئلة.</p>
    ${url?`<code style="direction:ltr;display:block;word-break:break-all">${esc(url)}</code><div class="row"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">افتح التقرير</a><button data-a="copy" data-v="${esc(url)}">نسخ الرابط</button><button data-a="repUp">تحديث التقرير</button></div>`
-   :`<button class="pri" data-a="repUp">إنشاء التقرير</button>`}</div>`+nav()}
+   :`<button class="pri" data-a="repUp">إنشاء التقرير</button>`}</div>`}`+nav()}
 function drawT(){const b=$('#tm'),T=S.timer,r=rem(T);b.classList.toggle('end',r===0&&T.total>0);
   b.innerHTML=`<h3>المؤقت</h3><div class="k" id="tmk">${r}</div><div class="bar"><i id="tmb" style="width:${T.total?r/T.total*100:0}%"></i></div>
   <div class="row"><button class="pri" data-a="tgo">${T.endsAt?'إيقاف':'ابدأ'}</button><button data-a="trs">إعادة</button>
@@ -706,7 +708,9 @@ function numFinish(q,rd){const it=S.content.num[rd.i]||{},N=parseFloat(latin(it.
   if(w){const p=S.cfg.pts*(rd.exact?2:1);q.cnt[w.t]=(q.cnt[w.t]||0)+p}rd.done=true;rd.endsAt=null;S.timer.endsAt=null;S.timer.left=0}
 function hostAct(a,d,el){
   const cur=S.step,m=meta(cur),q=S.st[kOf(cur)],B=m.k==='q'?(S.bank[m.n]||{}):{},pr=prizeOf(m);
-  const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute','tplX','tplC','endNow','repUp'];
+  const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute','tplX','tplC','endNow','repUp','rehEnd'];
+  if(a==='rehEnd'){if(armed!=='reh'){armed='reh';el.textContent='متأكد؟ تنحذف البروفة نهائيًا';return}armed=false;
+    clearInterval(beatT);deleteSession(code).then(()=>{READONLY=true;ls.set('souq-code',null);location.search='?r=host'});return}
   if(a==='mute'){S.mute=!S.mute;render();toast(S.mute?'تم كتم الصوت في شاشة العرض وهنا':'رجع الصوت');return}
   if(a==='tplX'){downloadTemplate('xlsx');return}
   if(a==='tplC'){downloadTemplate('csv');return}
@@ -849,7 +853,7 @@ function openSet(){armed=false;const nT=S.teams.length;
    <select id="impM" aria-label="طريقة الاستيراد"><option value="add">إضافة إلى الموجود</option>${progStarted()?'':'<option value="rep">استبدال الأنواع الموجودة في الملف</option>'}</select></div>
   <div id="impR"></div>
   <h3>الجلسة والقالب</h3><div class="g"><label>اسم الجلسة<input id="sName" value="${esc(S.name||'')}" placeholder="مثل: مسابقة الخميس – الحلقة"></label><label>اسم القالب (الأسئلة والفقرات والبرنامج)<input id="tName" value="${esc(S.tplName||'')}" placeholder="مثل: قالب رمضان"></label></div>
-  <p class="note">الأسئلة ومحتوى الفقرات والبرنامج تنحفظ في القالب، وتقدر تستخدمه في جلسة جديدة من صفحة «جلساتي».</p>
+  <p class="note">${S.rehearsal?'هذي بروفة: التعديلات هنا تبقى داخل البروفة، وما تنحفظ في أي قالب.':'الأسئلة ومحتوى الفقرات والبرنامج تنحفظ في القالب، وتقدر تستخدمه في جلسة جديدة من صفحة «جلساتي».'}</p>
   <h3>برنامج المسابقة</h3><p class="note">${progStarted()?'المسابقة بدأت: تقدر تعدّل أو تحذف العناصر اللي ما بدأت فقط، وتضيف عناصر في الآخر. ما فيه إعادة ترتيب أثناء المسابقة.':'اختر قالبًا جاهزًا بعدد العناصر، ثم عدّل الترتيب بالأسهم. كل عنصر سؤال مزاد أو فقرة، وله مضاعف لجوائزه.'}</p>
   ${progStarted()?'':`<div class="row"><label>عدد العناصر <input id="pgN" type="number" min="1" max="40" value="${S.prog.length}" style="width:90px"></label><button data-a="pgTpl" data-k="qs">قالب: سؤال ثم فقرة</button><button data-a="pgTpl" data-k="qqs">قالب: سؤالين ثم فقرة</button></div>`}
   <div id="pgedit"></div><div id="pgsum"></div>
@@ -1011,7 +1015,7 @@ function buildReport(){const T=S.teams,n=T.length,fin=T.map(t=>+t.bal||0),chrono
     stats:{items:S.prog.length,played:S.prog.filter(it=>{const y=S.st[it.id];return y&&!y.skip}).length,auctions:Q.length,sold:sold.length,correct:sold.filter(q=>q.won).length,steals:steals.length}}}
 const newRid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
 const reportUrl=id=>`${BASEURL}?r=report&id=${id}`;
-function publishReport(quiet){if(!S||READONLY)return;if(!S.reportId)S.reportId=newRid();
+function publishReport(quiet){if(!S||READONLY||S.rehearsal)return;if(!S.reportId)S.reportId=newRid();
   DB.write(`souqReport/${S.reportId}`,{ownerUid:DB.uid,at:DB.stamp(),s:JSON.stringify(buildReport())}).then(()=>{if(!quiet)toast('تم تحديث تقرير المسابقة')}).catch(()=>{})}
 /* ترتيب بالتعادل: نفس الرصيد = نفس المركز */
 const ranked=teams=>{const r=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.bal-a.bal);r.forEach((t,k)=>t.place=k&&t.bal===r[k-1].bal?r[k-1].place:k+1);return r};
@@ -1138,22 +1142,27 @@ function applyTpl(s,t){if(!t)return s;if(Array.isArray(t.bank))s.bank=JSON.parse
   if(t.content)s.content={...JSON.parse(JSON.stringify(CONTENT0)),...JSON.parse(JSON.stringify(t.content))};
   if(Array.isArray(t.prog)&&t.prog.length)s.prog=t.prog.map(x=>({id:newId(),type:x.type==='s'?'s':'q',seg:x.type==='s'?+x.seg:null,mult:+x.mult||1,cat:x.cat||'',diff:x.diff||''}));return s}
 const parseTpl=v=>{try{return v&&typeof v.s==='string'?JSON.parse(v.s):null}catch(e){return null}};
-function saveTpl(){if(!S.tplId)S.tplId=newId();DB.write(`souqTpl/${DB.uid}/${S.tplId}`,{name:S.tplName||S.name||('قالب '+code),updatedAt:DB.stamp(),s:JSON.stringify(tplOf(S))}).catch(()=>{})}
+function saveTpl(){if(S.rehearsal)return;if(!S.tplId)S.tplId=newId();DB.write(`souqTpl/${DB.uid}/${S.tplId}`,{name:S.tplName||S.name||('قالب '+code),updatedAt:DB.stamp(),s:JSON.stringify(tplOf(S))}).catch(()=>{})}
 const posText=()=>{const m=meta(S.step);return m.k==='lobby'?'الاستعداد':m.k==='end'?'انتهت':m.k==='q'?`السؤال ${m.ord} من ${m.of}`:`الفقرة ${m.ord} من ${m.of}: ${segName(m)}`};
 let lastIdx='';
-function saveIndex(force){if(!S||!code||!DB.uid)return;const pos=posText(),ended=meta(S.step).k==='end',key=[S.name,pos,S.tplId].join('|');if(key===lastIdx&&!force)return;lastIdx=key;
+function saveIndex(force){if(!S||!code||!DB.uid||S.rehearsal)return;const pos=posText(),ended=meta(S.step).k==='end',key=[S.name,pos,S.tplId].join('|');if(key===lastIdx&&!force)return;lastIdx=key;
   const p=`souqUser/${DB.uid}/sessions/${code}`;
   DB.write(p+'/name',S.name||('جلسة '+code)).catch(()=>{});DB.write(p+'/pos',pos).catch(()=>{});DB.write(p+'/tplId',S.tplId||'').catch(()=>{});
   DB.write(p+'/updatedAt',DB.stamp()).catch(()=>{});
   if(ended&&!S.endedAt)S.endedAt=Date.now();if(!ended)S.endedAt=null;DB.write(p+'/ended',ended).catch(()=>{});DB.write(p+'/endedAt',S.endedAt||null).catch(()=>{})}
 function setHead(){const el=$('#sessName');if(el)el.textContent=S.name||''}
 async function freeCode(){for(let k=0;k<12;k++){const c=String(Math.floor(1000+Math.random()*9000)),m=await DB.once(`souq/${c}/meta`);if(!m)return c}return String(Math.floor(10000+Math.random()*90000))}
-async function deleteSession(c){await DB.write(`souq/${c}`,null).catch(()=>{});await DB.write(`souqPriv/${c}`,null).catch(()=>{});await DB.write(`souqUser/${DB.uid}/sessions/${c}`,null);ls.set('souq-host-'+c,null)}
+/* الترتيب مهم: الخاص أولًا، لأن صلاحية حذفه مربوطة بمالك الجلسة في souq/{c}/meta */
+async function deleteSession(c){await DB.write(`souqPriv/${c}`,null).catch(()=>{});await DB.write(`souq/${c}`,null).catch(()=>{});await DB.write(`souqUser/${DB.uid}/sessions/${c}`,null);ls.set('souq-host-'+c,null)}
 /* إنشاء جلسة: تُسجَّل باسم المقدّم، وتُجهَّز حالتها الأولى في هذا المتصفح، وتفتح شاشة التحكم */
 async function createSession(s,name){const c=await freeCode();s.name=name||('جلسة '+c);
   await DB.write(`souq/${c}/meta`,{ownerUid:DB.uid,ownerName:DB.userName||'',createdAt:DB.stamp(),v:3});
-  await DB.write(`souqUser/${DB.uid}/sessions/${c}`,{name:s.name,createdAt:DB.stamp(),updatedAt:DB.stamp(),tplId:s.tplId||'',pos:'الاستعداد',ended:false,endedAt:null});
+  /* البروفة ما تنضاف لـ«جلساتي» */
+  if(!s.rehearsal)await DB.write(`souqUser/${DB.uid}/sessions/${c}`,{name:s.name,createdAt:DB.stamp(),updatedAt:DB.stamp(),tplId:s.tplId||'',pos:'الاستعداد',ended:false,endedAt:null});
   ls.set('souq-host-'+c,s);location.search=`?r=host&g=${c}`}
+/* بروفة: نسخة من المحتوى بفرق وهمية، ما تظهر في «جلساتي»، وما تعدّل القالب ولا الجلسة الأصلية */
+function makeRehearsal(src,nTeams){const s=fresh();applyTpl(s,src);s.rehearsal=true;s.tplId=null;s.tplName='';
+  const n=Math.max(2,Math.min(6,nTeams||4));s.teams=Array.from({length:n},(_,i)=>({name:'فريق تجريبي '+(i+1),bal:s.start}));return s}
 const fmtDate=t=>{try{return new Date(+t).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}};
 
 /* ================================================================
@@ -1176,7 +1185,8 @@ async function Mine(){
      <div class="box"><h2 style="font-size:24px">جلسة جديدة</h2>
       <div class="g"><label>اسم الجلسة<input id="nName" placeholder="مثل: مسابقة الخميس – الحلقة"></label>
       <label>القالب<select id="nTpl"><option value="">قالب جديد (الأمثلة الافتراضية)</option>${tOpts}</select></label></div>
-      <div class="row"><button class="pri" data-a="mNew">إنشاء الجلسة وفتح شاشة التحكم</button></div></div>
+      <div class="row"><button class="pri" data-a="mNew">إنشاء الجلسة وفتح شاشة التحكم</button><button data-a="mReh">بروفة بهذا القالب</button></div>
+      <p class="note">البروفة جلسة مؤقتة بفرق وهمية: تجرّب فيها الأسئلة والفقرات قبل المسابقة، وما تظهر هنا، وما تأثر على القالب ولا على أي جلسة.</p></div>
      <div class="box"><h2 style="font-size:24px">جلساتك (${all.length - nArch})</h2>
       ${vis.length?vis.map(([c,x])=>card(c,x)).join(''):'<p class="note">ما عندك جلسات بعد.</p>'}
       ${nArch?`<button data-a="mArch">${showArch?'إخفاء المؤرشفة':'عرض المؤرشفة ('+nArch+')'}</button>`:''}</div>
@@ -1192,7 +1202,7 @@ async function Mine(){
   function card(c,x){const del=armDel===c;
     return `<div class="scard"><div class="top">${renC===c?`<input id="rnIn" value="${esc(x.name||'')}" style="flex:1 1 200px" aria-label="اسم الجلسة"><button class="pri" data-a="mRenOk" data-c="${esc(c)}">حفظ الاسم</button>`:`<b>${esc(x.name||'جلسة '+c)}</b>`}<span class="cd">${esc(c)}</span></div>
      <div class="note">${x.createdAt?'أُنشئت '+esc(fmtDate(x.createdAt))+' · ':''}${esc(x.pos||'')}${archived(x)?' · مؤرشفة':''}${x.tplId&&tpls[x.tplId]?' · القالب: '+esc(tpls[x.tplId].name||''):''}</div>
-     <div class="row"><a class="btn pri" href="?r=host&g=${esc(c)}">${x.ended?'فتح':'استكمال'}</a><button data-a="mCopy" data-c="${esc(c)}">نسخ كجلسة جديدة</button><button data-a="mRen" data-c="${esc(c)}">تعديل الاسم</button>
+     <div class="row"><a class="btn pri" href="?r=host&g=${esc(c)}">${x.ended?'فتح':'استكمال'}</a><button data-a="mCopy" data-c="${esc(c)}">نسخ كجلسة جديدة</button><button data-a="mRehS" data-c="${esc(c)}">بروفة</button><button data-a="mRen" data-c="${esc(c)}">تعديل الاسم</button>
       <button class="hot" data-a="mDel" data-c="${esc(c)}">${del?'متأكد؟ الحذف نهائي، اضغط مرة ثانية':'حذف'}</button></div></div>`}
   ACT=async(a,d)=>{
     if(a==='gout'){await DB.signOut();location.reload();return}
@@ -1201,6 +1211,11 @@ async function Mine(){
       if(tid&&tpls[tid]){applyTpl(s,parseTpl(tpls[tid]));s.tplId=tid;s.tplName=tpls[tid].name}
       else{s.tplId=newId();s.tplName=name||'قالب جديد'}
       try{await createSession(s,name)}catch(e){toast('تعذّر إنشاء الجلسة')}return}
+    if(a==='mReh'){const tid=$('#nTpl').value,t=tid&&tpls[tid]?parseTpl(tpls[tid]):null,s=makeRehearsal(t,4);
+      try{await createSession(s,'بروفة'+(tid&&tpls[tid]?' · '+tpls[tid].name:''))}catch(e){toast('تعذّر إنشاء البروفة')}return}
+    if(a==='mRehS'){const c=d.c,x=list[c]||{};const pv=await DB.once(`souqPriv/${c}/host`);let o=null;try{o=pv&&pv.s?JSON.parse(pv.s):null}catch(e){}if(!o)o=ls.get('souq-host-'+c);
+      if(!o){toast('ما قدرت أقرأ محتوى الجلسة');return}const s=makeRehearsal(tplOf(o),(o.teams||[]).length);s.start=o.start??s.start;s.inc=o.inc||s.inc;s.prizes=o.prizes||s.prizes;s.cfg={...CFG0,...(o.cfg||{})};
+      s.teams.forEach(t=>t.bal=s.start);try{await createSession(s,'بروفة · '+(x.name||'جلسة '+c))}catch(e){toast('تعذّر إنشاء البروفة')}return}
     if(a==='mCopy'){const c=d.c,x=list[c]||{};const pv=await DB.once(`souqPriv/${c}/host`);let o=null;try{o=pv&&pv.s?JSON.parse(pv.s):null}catch(e){}if(!o)o=ls.get('souq-host-'+c);
       let s=fresh();if(o){s.start=o.start??s.start;s.inc=o.inc||s.inc;s.prizes=o.prizes||s.prizes;s.cfg={...CFG0,...(o.cfg||{})};
         if(Array.isArray(o.teams))s.teams=o.teams.map((t,i)=>({name:t.name||NAMES[i],bal:s.start}));applyTpl(s,tplOf(o))}
@@ -1245,12 +1260,12 @@ async function Host(){
     const old=S.st||{},nst={};P.forEach((x,j)=>{const o=old[j+1];if(o){if(x.type==='q'&&o.bi===undefined)o.bi=j/2;nst[x.id]=o}});
     S.st=nst;S.prog=P;S.step=Math.max(0,Math.min(+S.step||0,NS()))}
   /* المرحلة ٣: كل جلسة لها اسم وقالب ومكان في «جلساتي» */
-  const fresh3=!S.tplId,ixName=await DB.once(`souqUser/${DB.uid}/sessions/${code}/name`);S.name=typeof ixName==='string'&&ixName?ixName:S.name||'جلسة '+code;
+  const fresh3=!S.tplId&&!S.rehearsal,ixName=await DB.once(`souqUser/${DB.uid}/sessions/${code}/name`);S.name=typeof ixName==='string'&&ixName?ixName:S.name||'جلسة '+code;
   if(fresh3){S.tplId=newId();S.tplName=S.tplName||S.name;saveTpl()}
   if(fresh3){DB.write(`souqUser/${DB.uid}/sessions/${code}/createdAt`,meta&&meta.createdAt||DB.stamp()).catch(()=>{})}
   syncCodes();syncCfg();
-  $('#app').innerHTML=`<header><a class="btn" href="?r=host" style="min-height:38px;padding:4px 12px">جلساتي</a><h1>سوق <b>الأسئلة</b></h1><span class="code">الرمز ${esc(code)}</span><span class="note" id="sessName">${esc(S.name)}</span>${DB.live?'':'<span class="mode">تجريبي محلي</span>'}
-   <div class="tools"><button data-a="mute" id="muteB" aria-pressed="false">الصوت: شغّال</button><button data-a="links">الروابط ورموز الفرق</button><button data-a="undo" id="undoB">تراجع</button><button data-a="set">الإعدادات</button><button data-a="fs">ملء الشاشة</button></div></header>
+  $('#app').innerHTML=`<header><a class="btn" href="?r=host" style="min-height:38px;padding:4px 12px">جلساتي</a><h1>سوق <b>الأسئلة</b></h1><span class="code">الرمز ${esc(code)}</span><span class="note" id="sessName">${esc(S.name)}</span>${S.rehearsal?'<span class="rhb">بروفة</span>':''}${DB.live?'':'<span class="mode">تجريبي محلي</span>'}
+   <div class="tools">${S.rehearsal?'<button class="hot" data-a="rehEnd">إنهاء البروفة وحذفها</button>':''}<button data-a="mute" id="muteB" aria-pressed="false">الصوت: شغّال</button><button data-a="links">الروابط ورموز الفرق</button><button data-a="undo" id="undoB">تراجع</button><button data-a="set">الإعدادات</button><button data-a="fs">ملء الشاشة</button></div></header>
    <nav class="track" id="track"></nav><section class="board" id="board"></section>
    <main><section class="stage" id="stage"></section><aside class="side"><div class="box tm" id="tm"></div><div class="box" id="bzb"></div><div class="box" id="anb"></div><div class="box"><h3>سجل الحركات</h3><ul class="log" id="log"></ul></div></aside></main><div class="ov" id="ov"></div>`;
   ACT=(a,d,el)=>{if(a==='takeBack'){location.search=`?r=host&g=${code}&take=1`;return}if(READONLY)return toast('هذي الشاشة للعرض فقط');hostAct(a,d,el)};CHG=el=>{if(!READONLY)hostChg(el)};INP=hostInp;
@@ -1308,7 +1323,7 @@ function Display(){
     const stx=i=>{if(grd&&grd.cur===i)return'يجيب الآن';if(grd&&s.mode==='wl'&&grd.t===i&&!grd.done)return'دوره الآن · صح: '+grd.ok;if(s&&s.mode)return'نقاط الفقرة: '+fmt((s.pts||[])[i]||0);if(q&&q.bid&&q.bid.t===i)return'متصدر المزاد';if(q&&q.cur===i)return q.steal?'يجيب الآن (خطف)':'يجيب الآن';if(q&&q.sold&&q.owner===i)return'اشترى السؤال بـ '+fmt(q.paid);if(s&&s.actor===i)return'دوره الآن';return ON['t'+i]?'':'الجوال غير متصل'};
     let h=T.map((t,i)=>{const bi=ord.findIndex(o=>o.t===i);return `<div class="dt ${hl(i)?'hl':''}" style="grid-area:${areas[i]};--c:${COLORS[i]}">${bi>=0?`<div class="bz">${bi+1}</div>`:''}
       <div class="nm"><span class="dot ${ON['t'+i]?'on':''}"></span>${esc(t.name)}</div><div class="bl">${fmt(t.bal)} <small>ريال</small></div><div class="st">${esc(stx(i))}</div></div>`}).join('');
-    h+=`<div class="dtop"><h1>سوق <b>الأسئلة</b></h1><div class="lb">${esc(pub.label)}</div>${pub.next?`<div class="nx">القادم: ${esc(pub.next)}</div>`:''}</div>`;
+    h+=`<div class="dtop"><h1>سوق <b>الأسئلة</b></h1><div class="lb">${esc(pub.label)}</div>${pub.next?`<div class="nx">القادم: ${esc(pub.next)}</div>`:''}${pub.rehearsal?'<span class="rhb">بروفة</span>':''}</div>`;
     h+=`<div class="dmid" id="dmid"><div class="dfit" id="dfit">${center()}</div></div>`;
     h+=`<div class="dbot"><div class="dtm" id="dtm" style="visibility:hidden"></div>${ord.length?`<div class="dord">${ord.map((o,k)=>`<span style="--c:${COLORS[o.t]}">${k+1}. ${esc(T[o.t]?T[o.t].name:'')}</span>`).join('')}</div>`:pub.buzz&&pub.buzz.open?'<div class="dord"><span style="--c:var(--red)">الجرس مفتوح!</span></div>':''}</div>`;
     d.innerHTML=h;
@@ -1477,7 +1492,7 @@ function Team(){
     const msg=didPress&&myOrd>=0?(bz.lock?(myOrd===0?'أنتم أول من ضغط، جاوبوا!':'سبقكم فريق آخر'):`ترتيبكم: ${ORD[myOrd]||myOrd+1}`):didPress?'تم الضغط!':block&&bz.open?'جاوبتم على هذا السؤال':taken?'سبقكم فريق آخر، الجرس مقفل':bz.open?'اضغطوا بسرعة!':'الجرس مغلق';
     const A=pub.ans||{};
     app.innerHTML=`<div class="ph" style="--c:${COLORS[t]}">
-      <div class="phh"><span class="dot on"></span><b>${esc(me.name)}</b><button data-a="change">تغيير الفريق</button></div>
+      <div class="phh"><span class="dot on"></span><b>${esc(me.name)}</b>${pub.rehearsal?'<span class="rhb">بروفة</span>':''}<button data-a="change">تغيير الفريق</button></div>
       <div class="pbal"><div class="eyb">رصيدكم</div><div class="k">${fmt(me.bal)}</div><div class="eyb">ريال</div></div>
       ${word&&!wlParse(word)?`<div class="pword"><div class="eyb" style="color:var(--goldk)">مثّلوا هذه الكلمة بدون كلام</div><div class="k">${esc(word)}</div></div>`:''}
       <div class="pst">${st}</div>
