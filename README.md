@@ -121,4 +121,4 @@
 ### النشر التلقائي
 - `.github/workflows/deploy-site.yml`: كل دفع على main ينشر الموقع رسميًا، وكل فرع ثاني ينشر معاينة على `<الفرع>.souq-al-asila.pages.dev`. يرفض النشر الرسمي إذا كان `apiKey` فاضيًا.
 - `.github/workflows/deploy-worker.yml`: ينشر souq-api عند تعديل `worker/` على main.
-- يحتاج في GitHub ← Settings ← Secrets and variables ← Actions: السر `CLOUDFLARE_API_TOKEN` (صلاحيات Cloudflare Pages: Edit و Workers Scripts: Edit)، والمتغير `MEDIA_KV_ID` (معرّف مساحة KV المسماة souq-media).
+- يحتاج في GitHub ← Settings ← Secrets and variables ← Actions: السر `CLOUDFLARE_API_TOKEN` (صلاحيات Cloudflare Pages: Edit و Workers Scripts: Edit). معرّف مساحة KV مكتوب في ملف النشر.

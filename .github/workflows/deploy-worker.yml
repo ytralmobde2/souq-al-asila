@@ -1,6 +1,6 @@
 # نشر خادم souq-api (Cloudflare Worker) تلقائيًا عند تعديل worker/ على main
 # يحتاج: سر CLOUDFLARE_API_TOKEN (صلاحية Workers Scripts: Edit)
-#        ومتغير MEDIA_KV_ID (معرّف مساحة KV المسماة souq-media) في Settings ← Variables
+# معرّف مساحة KV المسماة souq-media مكتوب هنا (مو سر)، ويمكن تغييره بمتغير MEDIA_KV_ID
 name: نشر souq-api
 on:
   push:
@@ -20,10 +20,10 @@ jobs:
         id: chk
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          KV: ${{ vars.MEDIA_KV_ID }}
+          KV: ${{ vars.MEDIA_KV_ID || 'f51e874d188e44b988fafc15b8be6a43' }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$KV" ]; then
-            echo "::warning::ينقص CLOUDFLARE_API_TOKEN أو MEDIA_KV_ID، تم تخطي نشر الخادم."
+            echo "::warning::ما فيه CLOUDFLARE_API_TOKEN، تم تخطي نشر الخادم."
             echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           node --check worker/worker.js
