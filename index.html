@@ -194,6 +194,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .chip{min-height:36px;padding:4px 12px;border-radius:99px;font-size:15px;background:var(--pan2);border:1px solid var(--line)}
 .chip.ok{background:#d7f3e3;color:#0b5a33;border-color:#21a366}.chip.no{background:#fbe0db;color:#8a1f10;border-color:#e0412b;text-decoration:line-through}
 .wbt{border-inline-start:6px solid var(--c);padding:6px 12px;margin:8px 0;background:var(--pan2);border-radius:12px}
+.cdrow{display:flex;gap:6px;flex-wrap:wrap}.cdrow input{flex:1 1 140px}.cdrow select{flex:0 0 120px}
 .crow{display:grid;gap:6px;padding:10px;margin:8px 0;border-radius:12px;background:var(--pan2)}
 .hints{display:grid;gap:.6vw;width:min(100%,60vw);text-align:start}
 .hints div{display:flex;gap:1vw;align-items:center;background:#18402f;border-radius:1vw;padding:.45vw 1.2vw;font-size:1.9vw;font-weight:700;animation:pop .35s ease-out}
@@ -314,23 +315,27 @@ function progTemplate(kind,count){const pat=kind==='qqs'?['q','q','s']:['q','s']
 const NS=()=>S.prog.length+1;
 const itemAt=(i,P=S.prog)=>i>=1&&i<=P.length?P[i-1]:null;
 const kOf=i=>{const it=itemAt(i);return it?it.id:(i<=0?'_lobby':'_end')};
-/* توزيع أسئلة البنك على عناصر المزاد: المبدوء يحتفظ بسؤاله، والباقي ياخذ أول سؤال غير مستخدم */
-function bankMap(P=S.prog,stt=S.st,nb=S.bank.length){const used=new Set(),map={};
-  P.forEach(x=>{const y=stt[x.id];if(x.type==='q'&&y&&y.bi!=null){map[x.id]=y.bi;used.add(y.bi)}});
-  let c=0;P.forEach(x=>{if(x.type!=='q'||x.id in map||(stt[x.id]&&stt[x.id].bi===null))return;while(used.has(c))c++;map[x.id]=c<nb?c:null;used.add(c)});return map}
 function meta(i){if(i<=0)return{k:'lobby'};const it=itemAt(i);if(!it)return{k:'end'};const P=S.prog,upto=P.slice(0,i);
-  if(it.type==='q'){const n=bankMap()[it.id];return{k:'q',n:n==null?-1:n,ord:upto.filter(x=>x.type==='q').length,of:P.filter(x=>x.type==='q').length,id:it.id,mult:+it.mult||1}}
+  if(it.type==='q'){const y=S.st[it.id],n=y&&y.bi!=null?y.bi:-1;return{k:'q',n,ord:upto.filter(x=>x.type==='q').length,of:P.filter(x=>x.type==='q').length,id:it.id,mult:+it.mult||1}}
   const same=P.filter(x=>x.type==='s'&&x.seg===it.seg);
   return{k:'s',n:it.seg,ord:upto.filter(x=>x.type==='s').length,of:P.filter(x=>x.type==='s').length,occ:same.indexOf(it)+1,occN:same.length,id:it.id,mult:+it.mult||1}}
 const segName=m=>SEGS[m.n].t+(m.occN>1?` (${m.occ})`:'');
 const prizeOf=m=>m.k==='q'?(Number((S.bank[m.n]||{}).p)||0)*(m.mult||1):0;
 const curPrizes=()=>{const m=meta(S.step);return S.prizes.map(p=>p*(m.mult||1))};
 /* محتوى الفقرة المكررة: كل ظهور ياخذ حصة من الجولات غير المستخدمة */
+/* السحب العشوائي من البنك حسب الفئة والصعوبة، ومن غير تكرار.
+   كل عنصر في البرنامج يقدر يحدد فئة (cat) وصعوبة (diff)؛ الفارغ يعني «أي». إذا ما بقي مطابق، يُسحب من الباقي. */
+const DIFFS=['سهل','متوسط','صعب'];
+const rowFits=(row,it)=>(!it.cat||normAr(row&&row.c)===normAr(it.cat))&&(!it.diff||(row&&row.d)===it.diff);
+function pickBankQ(it){const used=new Set();S.prog.forEach(x=>{const y=S.st[x.id];if(x.type==='q'&&y&&y.bi!=null)used.add(y.bi)});
+  const free=S.bank.map((_,k)=>k).filter(k=>!used.has(k)),m=free.filter(k=>rowFits(S.bank[k],it));
+  const pool=m.length?m:free;return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
 function allocIdx(it){const G=SEGS[it.seg];if(!CONTENT_MODES.includes(G.mode))return null;
-  const L=(S.content[G.mode]||[]).length,same=S.prog.filter(x=>x.type==='s'&&SEGS[x.seg].mode===G.mode),used=new Set();
+  const C=S.content[G.mode]||[],same=S.prog.filter(x=>x.type==='s'&&SEGS[x.seg].mode===G.mode),used=new Set();
   same.forEach(x=>{const y=S.st[x.id];if(y&&Array.isArray(y.idx))y.idx.forEach(v=>used.add(v))});
-  const avail=[...Array(L).keys()].filter(v=>!used.has(v)),remaining=same.filter(x=>x===it||!S.st[x.id]).length;
-  return avail.slice(0,Math.ceil(avail.length/Math.max(1,remaining)))}
+  const avail=[...Array(C.length).keys()].filter(v=>!used.has(v)),remaining=same.filter(x=>x===it||!S.st[x.id]).length;
+  const share=Math.ceil(avail.length/Math.max(1,remaining)),m=shuffle(avail.filter(v=>rowFits(C[v],it)));
+  return (m.length?m:shuffle(avail)).slice(0,share)}
 const cIdx=s=>Array.isArray(s.idx)?s.idx[s.ri]:s.ri;
 
 /* ---------- أدوات ---------- */
@@ -443,9 +448,11 @@ let S,code,base,hist=[],custom='',BZ={},AN={},ON={},unB=null,unA=null,lastPub=''
 const fresh=()=>({teams:[0,1,2,3].map(i=>({name:NAMES[i],bal:500})),start:500,inc:50,prizes:[300,200,100,50],bank:BANK.map(o=>({...o})),words:WORDS.slice(),
   step:0,st:{},log:[],timer:{total:30,left:30,endsAt:null},buzzRound:0,buzzOpen:false,buzzBlock:[],buzzLock:false,ansRound:0,ansOpen:false,ansShow:false,ansPrompt:'',
   cfg:{...CFG0},content:JSON.parse(JSON.stringify(CONTENT0)),usedWords:[],prog:progTemplate('qs',BANK.length*2-1)});
-const st=i=>{const k=kOf(i);if(S.st[k])return S.st[k];const m=meta(i);
-  return S.st[k]=m.k==='q'?{r:0,bids:[],sold:false,owner:null,paid:0,steal:false,tried:[],buzz:null,done:false,res:'',show:false,bi:m.n>=0?m.n:null}
-  :{cnt:[],place:[],guess:[],exact:[],ans:'',aw:false,letters:null,blue:-1,word:'',actor:'',screen:'',scrOn:false,media:'',mediaN:0,results:null,ri:0,rd:null,idx:m.k==='s'?allocIdx(itemAt(i)):null}};
+const st=i=>{const k=kOf(i);if(S.st[k])return S.st[k];const it=itemAt(i);
+  return S.st[k]=it&&it.type==='q'?{r:0,bids:[],sold:false,owner:null,paid:0,steal:false,tried:[],buzz:null,done:false,res:'',show:false,bi:pickBankQ(it)}
+  :{cnt:[],place:[],guess:[],exact:[],ans:'',aw:false,letters:null,blue:-1,word:'',actor:'',screen:'',scrOn:false,media:'',mediaN:0,results:null,ri:0,rd:null,idx:it?allocIdx(it):null}};
+/* العنصر الحالي يُسحب له أول ما يُفتح، قبل أي قراءة لبياناته */
+const ensureCur=()=>{if(itemAt(S.step))st(S.step)};
 const tn=i=>S.teams[i]?S.teams[i].name:'—';
 const lead=q=>q.bids.length?q.bids[q.bids.length-1]:null;
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
@@ -479,7 +486,7 @@ async function wbJudge(){const g=segOf();if(!g)return;const rd=g.s.rd;const W=wb
   rd.results=res;rd.phase='done';rd.endsAt=null;S.timer.endsAt=null;S.timer.left=0;
   if(!aiOk)toast(API_BASE?'تعذّر الوصول للذكاء الاصطناعي، راجع الكلمات واحكم يدويًا':'خادم الذكاء الاصطناعي غير مضبوط، احكم يدويًا');render()}
 
-function publish(){
+function publish(){ensureCur();
   const m=meta(S.step),nx=S.step<NS()?lab(S.step+1):null,p={code,mute:!!S.mute,nQ:S.prog.filter(x=>x.type==='q').length,nS:S.prog.filter(x=>x.type==='s').length,next:nx,mult:m.mult||1,teams:S.teams.map(t=>({name:t.name,bal:t.bal})),step:S.step,label:lab(S.step),kind:m.k,timer:S.timer,inc:S.inc,
     buzz:{open:S.buzzOpen,round:S.buzzRound,block:S.buzzBlock,lock:S.buzzLock},order:order(),ans:{open:S.ansOpen,round:S.ansRound,prompt:S.ansPrompt},answers:S.ansShow?answers():null};
   if(m.k==='q'){const q=st(S.step),B=S.bank[m.n]||{},L=lead(q);
@@ -494,7 +501,7 @@ function publish(){
 }
 function render(){keepFocus(renderNow)}
 function renderNow(){
-  subGame();
+  ensureCur();subGame();
   const cur=S.step,m=meta(cur),q=m.k==='q'?st(cur):null,s=m.k==='s'?st(cur):null,L=q&&!q.sold?lead(q):null,O=order();
   $('#track').innerHTML=Array.from({length:NS()+1},(_,i)=>{const mm=meta(i),x=S.st[kOf(i)];return `<button data-a="go" data-i="${i}" class="${mm.k==='q'?'q':mm.k==='s'?'s':''} ${i===cur?'on':''} ${x&&(x.done||x.aw||x.skip)?'dn':''} ${x&&x.skip?'sk':''}">${mm.k==='q'?'<i>؟</i>':mm.k==='s'?'<i>★</i>':''}${lab(i)}${mm.mult>1?` <b>×${mm.mult}</b>`:''}</button>`}).join('');
   $('#board').innerHTML=S.teams.map((t,i)=>{const on=L?L.t===i:q&&q.sold&&!q.done?(q.steal?q.buzz===i:q.owner===i):s&&s.actor!==''&&+s.actor===i;const bi=O.findIndex(o=>o.t===i);
@@ -672,8 +679,10 @@ function numFinish(q,rd){const it=S.content.num[rd.i]||{},N=parseFloat(latin(it.
   if(w){const p=S.cfg.pts*(rd.exact?2:1);q.cnt[w.t]=(q.cnt[w.t]||0)+p}rd.done=true;rd.endsAt=null;S.timer.endsAt=null;S.timer.left=0}
 function hostAct(a,d,el){
   const cur=S.step,m=meta(cur),q=S.st[kOf(cur)],B=m.k==='q'?(S.bank[m.n]||{}):{},pr=prizeOf(m);
-  const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute'];
+  const free=['undo','links','set','fs','closeOv','saveSet','newGame','copy','go','tgo','trs','wbEnd','cAdd','cDel','printCodes','mKick','mOk','rCode','pgTpl','pgUp','pgDn','pgDel','pgAdd','bkAdd','bkDel','skip','mute','tplX','tplC'];
   if(a==='mute'){S.mute=!S.mute;render();toast(S.mute?'تم كتم الصوت في شاشة العرض وهنا':'رجع الصوت');return}
+  if(a==='tplX'){downloadTemplate('xlsx');return}
+  if(a==='tplC'){downloadTemplate('csv');return}
   if(a==='pgTpl'){if(progStarted())return toast('المسابقة بدأت، ما ينفع تغيّر القالب');const n=Math.max(1,Math.min(40,+$('#pgN').value||15));pDraft=progTemplate(d.k,n);drawProg();return}
   if(a==='pgUp'||a==='pgDn'){if(progStarted())return;const i=+d.i,j=a==='pgUp'?i-1:i+1;if(j<0||j>=pDraft.length)return;[pDraft[i],pDraft[j]]=[pDraft[j],pDraft[i]];drawProg();return}
   if(a==='pgDel'){const it=pDraft[+d.i];if(!it||progLocked(it.id))return;pDraft.splice(+d.i,1);drawProg();return}
@@ -764,8 +773,10 @@ function hostAct(a,d,el){
 }
 function hostChg(el){const s=S.st[kOf(S.step)];
   if(el.dataset.pg!=null){const it=pDraft[+el.dataset.pg];if(!it||progLocked(it.id))return;
-    if(el.dataset.pf==='mult')it.mult=+el.value||1;else if(el.value==='q'){it.type='q';it.seg=null}else{it.type='s';it.seg=+el.value.slice(1)}drawProg();return}
+    if(el.dataset.pf==='mult')it.mult=+el.value||1;else if(el.dataset.pf==='cat')it.cat=el.value;else if(el.dataset.pf==='diff')it.diff=el.value;
+    else if(el.value==='q'){it.type='q';it.seg=null;it.cat='';it.diff=''}else{it.type='s';it.seg=+el.value.slice(1);it.cat='';it.diff=''}drawProg();return}
   if(el.dataset.up){uploadMedia(el);return}
+  if(el.id==='impF'){importFile(el.files&&el.files[0]);el.value='';return}
   if(el.id==='tsel'){setT(+el.value);render();return}
   if(el.id==='act'&&s){snap();s.actor=el.value;s.word='';DB.write(base+'/to',null);render();return}
   if(el.id==='ans'&&s){s.ans=el.value;return}
@@ -800,6 +811,12 @@ function openSet(){armed=false;const nT=S.teams.length;
   <label>الرصيد الابتدائي<input id="ss" type="number" value="${S.start}"></label><label>مضاعفات المزايدة<select id="si">${[50,100].map(v=>`<option ${v===S.inc?'selected':''}>${v}</option>`).join('')}</select></label></div>
   <div class="g">${[0,1,2,3,4,5].map(i=>`<label data-ti="${i}">اسم الفريق ${ORD[i]} ورصيده الحالي<input id="nm${i}" value="${esc(S.teams[i]?S.teams[i].name:NAMES[i])}"><input id="bl${i}" type="number" value="${S.teams[i]?S.teams[i].bal:S.start}"></label>`).join('')}</div>
   <h3>جوائز الفقرات البينية</h3><div class="g">${[0,1,2,3].map(i=>`<label>المركز ${ORD[i]}<input id="pz${i}" type="number" value="${S.prizes[i]}"></label>`).join('')}</div>
+  <h3>استيراد المحتوى من Excel أو CSV</h3>
+  <p class="note">نزّل القالب، واكتب كل سؤال أو جولة في صف، ثم ارفعه هنا. الأنواع: مزاد، من أنا، رتّب، أقرب رقم، فيديو، صورة مترابطة، ولا كلمة. كل صف له فئة وصعوبة، والبرنامج يسحب منها عشوائيًا بدون تكرار.</p>
+  <div class="row"><button data-a="tplX">تنزيل القالب (Excel)</button><button data-a="tplC">تنزيل القالب (CSV)</button></div>
+  <div class="row" style="margin-top:6px"><label>الملف <input type="file" id="impF" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+   <select id="impM" aria-label="طريقة الاستيراد"><option value="add">إضافة إلى الموجود</option>${progStarted()?'':'<option value="rep">استبدال الأنواع الموجودة في الملف</option>'}</select></div>
+  <div id="impR"></div>
   <h3>الجلسة والقالب</h3><div class="g"><label>اسم الجلسة<input id="sName" value="${esc(S.name||'')}" placeholder="مثل: مسابقة الخميس – الحلقة"></label><label>اسم القالب (الأسئلة والفقرات والبرنامج)<input id="tName" value="${esc(S.tplName||'')}" placeholder="مثل: قالب رمضان"></label></div>
   <p class="note">الأسئلة ومحتوى الفقرات والبرنامج تنحفظ في القالب، وتقدر تستخدمه في جلسة جديدة من صفحة «جلساتي».</p>
   <h3>برنامج المسابقة</h3><p class="note">${progStarted()?'المسابقة بدأت: تقدر تعدّل أو تحذف العناصر اللي ما بدأت فقط، وتضيف عناصر في الآخر. ما فيه إعادة ترتيب أثناء المسابقة.':'اختر قالبًا جاهزًا بعدد العناصر، ثم عدّل الترتيب بالأسهم. كل عنصر سؤال مزاد أو فقرة، وله مضاعف لجوائزه.'}</p>
@@ -838,16 +855,27 @@ function drawProg(){const el=$('#pgedit');if(!el)return;const P=pDraft,lockAll=p
     const stat=kOf(S.step)===it.id?'الحالي':x&&x.skip?'متخطّى':x&&(x.done||x.aw)?'انتهى':x?'بدأ':'';
     return `<div class="prow ${it.type}"><span class="pn">${i+1}</span><b>${esc(name)}</b>${stat?`<span class="chip">${stat}</span>`:''}
      <select data-pg="${i}" data-pf="type" ${lk?'disabled':''} aria-label="نوع العنصر ${i+1}">${opts(it)}</select>
+     ${pgFilters(it,i,lk)}
      <select data-pg="${i}" data-pf="mult" ${lk?'disabled':''} aria-label="مضاعف جوائز العنصر ${i+1}">${[1,2,3].map(v=>`<option value="${v}" ${(+it.mult||1)===v?'selected':''}>الجوائز ×${v}</option>`).join('')}</select>
      <button data-a="pgUp" data-i="${i}" ${lockAll||i===0?'disabled':''} aria-label="تحريك العنصر ${i+1} لأعلى">▲</button><button data-a="pgDn" data-i="${i}" ${lockAll||i===P.length-1?'disabled':''} aria-label="تحريك العنصر ${i+1} لأسفل">▼</button>
      <button class="hot" data-a="pgDel" data-i="${i}" ${lk?'disabled':''}>حذف</button></div>`}).join('')+
    `<div class="row" style="margin-top:8px"><button data-a="pgAdd" data-k="q">+ سؤال مزاد</button><button data-a="pgAdd" data-k="s">+ فقرة</button></div>`;
   drawProgSum()}
+/* فئات البنك المتاحة لنوع العنصر (لقائمة الاختيار) */
+function catsFor(it){const rows=it.type==='q'?bDraft:(CONTENT_MODES.includes(SEGS[it.seg].mode)?(cDraft[SEGS[it.seg].mode]||[]):null);if(!rows)return null;
+  const seen=new Map();rows.forEach(r=>{const c=String(r.c||'').trim();if(c&&!seen.has(normAr(c)))seen.set(normAr(c),c)});return [...seen.values()]}
+function pgFilters(it,i,lk){const cats=catsFor(it);if(!cats)return'';const cur=it.cat||'';const all=cur&&!cats.some(c=>normAr(c)===normAr(cur))?[...cats,cur]:cats;
+  return `<select data-pg="${i}" data-pf="cat" ${lk?'disabled':''} aria-label="فئة العنصر ${i+1}"><option value="">أي فئة</option>${all.map(c=>`<option ${normAr(c)===normAr(cur)?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <select data-pg="${i}" data-pf="diff" ${lk?'disabled':''} aria-label="صعوبة العنصر ${i+1}"><option value="">أي صعوبة</option>${DIFFS.map(d=>`<option ${it.diff===d?'selected':''}>${d}</option>`).join('')}</select>`}
 function drawProgSum(){const el=$('#pgsum');if(!el)return;const P=pDraft,nq=P.filter(x=>x.type==='q').length,ss=P.filter(x=>x.type==='s'),W=[];
   if(nq>bDraft.length)W.push(`البرنامج فيه ${nq} سؤال مزاد، والبنك فيه ${bDraft.length} فقط. أضف ${nq-bDraft.length} سؤال تحت.`);
   const by={};ss.forEach(x=>{const md=SEGS[x.seg].mode;if(CONTENT_MODES.includes(md))by[md]=(by[md]||0)+1});
   Object.entries(by).forEach(([md,n])=>{const L=(cDraft[md]||[]).length,t=SEGS.find(G=>G.mode===md).t;
     if(!L)W.push(`فقرة «${t}» ما فيها محتوى.`);else if(n>L)W.push(`فقرة «${t}» تظهر ${n===2?"مرتين":n+" مرات"}، ومحتواها ${L} جولة فقط (كل ظهور يحتاج جولة على الأقل).`)});
+  /* نقص في فئة أو صعوبة محددة */
+  const need={};P.forEach(x=>{if(!x.cat&&!x.diff)return;const rows=x.type==='q'?bDraft:(CONTENT_MODES.includes(SEGS[x.seg].mode)?cDraft[SEGS[x.seg].mode]||[]:null);if(!rows)return;
+    const key=(x.type==='q'?'أسئلة المزاد':'«'+SEGS[x.seg].t+'»')+' · '+[x.cat,x.diff].filter(Boolean).join(' · ');need[key]=need[key]||{n:0,have:rows.filter(r=>rowFits(r,x)).length};need[key].n++});
+  Object.entries(need).forEach(([k,o])=>{if(o.n>o.have)W.push(`${k}: مطلوب ${o.n} والموجود ${o.have}. الباقي يُسحب من غير التصنيف.`)});
   const riyal=ss.reduce((a,x)=>a+SEG_PURSE*(+x.mult||1),0),dur=nq*EST_Q+ss.length*EST_S,hh=Math.floor(dur/60),mm=dur%60;
   el.innerHTML=`<div class="psum"><div><b>${nq}</b> سؤال مزاد · <b>${ss.length}</b> فقرة</div>
    <div>الريالات المتوقع ضخها من الفقرات: <b>${fmt(riyal)}</b> ريال</div>
@@ -858,24 +886,25 @@ function drawBank(){const el=$('#bkedit');if(!el)return;const used=new Set(Objec
    `<button data-a="bkAdd" style="margin-top:6px">إضافة سؤال مزاد</button>`;drawProgSum()}
 let cDraft={vid:[],who:[],ord:[],img:[],num:[]};
 function drawContent(){const el=$('#cedit');if(!el)return;const D=cDraft;
+  const cd=(k,i,r)=>`<span class="cdrow"><input data-cf="${k}.${i}.c" placeholder="الفئة" value="${esc(r.c||'')}" aria-label="فئة الجولة ${i+1}"><select data-cf="${k}.${i}.d" aria-label="صعوبة الجولة ${i+1}"><option value="">الصعوبة</option>${DIFFS.map(d=>`<option ${r.d===d?'selected':''}>${d}</option>`).join('')}</select></span>`;
   const sec=(k,title,rows,add)=>`<details class="tool" open><summary>${title} (${rows.length} جولة)</summary>${rows.join('')}<button data-a="cAdd" data-k="${k}" style="margin-top:8px">${add}</button></details>`;
   const del=(k,i)=>`<button class="hot" data-a="cDel" data-k="${k}" data-i="${i}">حذف</button>`;
   D.img=D.img||[];D.num=D.num||[];
   el.innerHTML=
-   sec('vid','ركّز في الفيديو',D.vid.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
+   sec('vid','ركّز في الفيديو',D.vid.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('vid',i,r)}
      <input id="cv${i}u" data-cf="vid.${i}.url" dir="ltr" placeholder="رابط المقطع: mp4 أو يوتيوب" value="${esc(r.url)}">
      <label class="note">أو ارفع المقطع (حتى 25 ميجا): <input type="file" accept="video/*" data-up="vid.${i}.url"></label><span class="note" id="up-vid-${i}-url"></span>${mediaBadge(r.url)}
      <input id="cv${i}q" data-cf="vid.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><input id="cv${i}a" data-cf="vid.${i}.a" placeholder="الإجابة الصحيحة" value="${esc(r.a)}">${del('vid',i)}</div>`),'إضافة مقطع')+
-   sec('who','من أنا؟',D.who.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
+   sec('who','من أنا؟',D.who.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('who',i,r)}
      <input id="cw${i}n" data-cf="who.${i}.name" placeholder="اسم الشخصية" value="${esc(r.name)}">
      <textarea id="cw${i}h" data-cf="who.${i}.hints" rows="4" placeholder="التلميحات بالترتيب، كل تلميح في سطر">${esc(r.hints)}</textarea>${del('who',i)}</div>`),'إضافة شخصية')+
-   sec('ord','رتّب',D.ord.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
+   sec('ord','رتّب',D.ord.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('ord',i,r)}
      <input id="co${i}q" data-cf="ord.${i}.q" placeholder="السؤال" value="${esc(r.q)}"><span class="note">الخيارات الخمسة بترتيبها الصحيح:</span>
      ${[0,1,2,3,4].map(j=>`<input id="co${i}o${j}" data-cf="ord.${i}.o.${j}" placeholder="${j+1}" value="${esc((r.o||[])[j]||'')}">`).join('')}${del('ord',i)}</div>`),'إضافة سؤال ترتيب')+
-   sec('img','الصورة المترابطة',D.img.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b><span class="note">الصور بترتيب كشفها (4 أو 5 صور). ارفع الصورة أو حط رابطها:</span>
+   sec('img','الصورة المترابطة',D.img.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('img',i,r)}<span class="note">الصور بترتيب كشفها (4 أو 5 صور). ارفع الصورة أو حط رابطها:</span>
      ${[0,1,2,3,4].map(j=>`<div class="imgrow">${(r.imgs||[])[j]?`<img src="${esc(r.imgs[j])}" alt="">`:'<span class="ph0">'+(j+1)+'</span>'}<input id="ci${i}u${j}" data-cf="img.${i}.imgs.${j}" dir="ltr" placeholder="رابط الصورة ${j+1}" value="${esc((r.imgs||[])[j]||'')}"><input type="file" accept="image/*" data-up="img.${i}.imgs.${j}" aria-label="رفع الصورة ${j+1}"><span class="note" id="up-img-${i}-imgs-${j}"></span>${mediaBadge((r.imgs||[])[j])}</div>`).join('')}
      <input id="ci${i}a" data-cf="img.${i}.a" placeholder="الإجابة: الرابط بين الصور أو الشخصية" value="${esc(r.a)}">${del('img',i)}</div>`),'إضافة جولة صور')+
-   sec('num','أقرب رقم',D.num.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>
+   sec('num','أقرب رقم',D.num.map((r,i)=>`<div class="crow"><b>جولة ${i+1}</b>${cd('num',i,r)}
      <input id="cn${i}q" data-cf="num.${i}.q" placeholder="سؤال جوابه رقم" value="${esc(r.q)}"><input id="cn${i}n" data-cf="num.${i}.n" inputmode="decimal" placeholder="الرقم الصحيح" value="${esc(r.n)}">${del('num',i)}</div>`),'إضافة سؤال رقم');drawProgSum();checkMedia([...D.vid.map(r=>r.url),...D.img.flatMap(r=>r.imgs||[])])}
 /* عمر الملفات المرفوعة: تنحذف من الخادم بعد MEDIA_DAYS يوم */
 const MEDIA_DAYS=120,MEDIA_WARN=14,mediaGone={};
@@ -900,13 +929,13 @@ function saveSet(){const n=+$('#sn').value;S.name=$('#sName').value.trim()||S.na
   S.bank=bDraft.map(b=>({c:b.c,d:b.d,p:+b.p||0,q:b.q,a:b.a}));
   Object.values(S.st).forEach(x=>{if(x&&x.bids&&x.bi!=null)x.bi=bmap[x.bi]??null});
   const curId=kOf(S.step);
-  S.prog=pDraft.map(x=>({id:x.id,type:x.type,seg:x.type==='s'?+x.seg:null,mult:+x.mult||1}));
+  S.prog=pDraft.map(x=>({id:x.id,type:x.type,seg:x.type==='s'?+x.seg:null,mult:+x.mult||1,cat:x.cat||'',diff:x.diff||''}));
   if(curId==='_end')S.step=NS();else if(curId!=='_lobby'){const j=S.prog.findIndex(x=>x.id===curId);S.step=j>=0?j+1:Math.min(S.step,NS())}
   const w=$('#sw').value.split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);if(w.length)S.words=w;
   S.cfg={pts:Math.max(1,+$('#cfPts').value||1),pen:Math.max(0,+$('#cfPen').value||0),whoDecr:$('#cfWho').value==='1',wbSec:Math.max(15,+$('#cfWbSec').value||60),
     wbBonus:$('#cfWbB').value==='1',wbBonusPts:Math.max(0,+$('#cfWbBP').value||0),wbDup:$('#cfWbDup').value,
     ordSec:Math.max(10,+$('#cfOrdSec').value||60),numSec:Math.max(10,+$('#cfNumSec').value||30),wlSec:Math.max(15,+$('#cfWlSec').value||60),tie:$('#cfTie').value,approval:$('#cfAppr').value==='1'};
-  S.content={vid:cDraft.vid.filter(r=>r.q||r.url),who:cDraft.who.filter(r=>r.name&&hintsOf(r).length),ord:cDraft.ord.map(r=>({_o:r._o,q:r.q,o:(r.o||[]).map(x=>String(x||'').trim())})).filter(r=>r.q&&r.o.filter(Boolean).length>=2),
+  S.content={vid:cDraft.vid.filter(r=>r.q||r.url),who:cDraft.who.filter(r=>r.name&&hintsOf(r).length),ord:cDraft.ord.map(r=>({_o:r._o,q:r.q,c:r.c||'',d:r.d||'',o:(r.o||[]).map(x=>String(x||'').trim())})).filter(r=>r.q&&r.o.filter(Boolean).length>=2),
     img:cDraft.img.filter(r=>r.a||imgsOf(r).length),num:cDraft.num.filter(r=>r.q&&String(r.n).trim()!=='')};
   /* المحتوى المحذوف أو المعاد ترتيبه: نحدّث مؤشرات الجولات المحجوزة لكل ظهور */
   CONTENT_MODES.forEach(md=>{const rows=S.content[md]||[],cm={};rows.forEach((r,i)=>{if(r._o!=null)cm[r._o]=i});S.content[md]=rows.map(({_o,...r})=>r);
@@ -925,15 +954,125 @@ function goReadonly(){READONLY=true;clearInterval(beatT);
   const ov=document.createElement('div');ov.className='ov on';ov.style.zIndex=40;ov.innerHTML=`<div class="box" style="max-width:520px;margin-top:12vh"><h2 style="font-size:28px">انتقل التحكم إلى جهاز آخر</h2><p class="desc">هذي الشاشة صارت للعرض فقط، وأي تعديل منها ما ينحفظ.</p><div class="row"><button class="pri" data-a="takeBack">استرجاع التحكم لهذا الجهاز</button></div></div>`;document.body.appendChild(ov)}
 async function takeCtrl(){await DB.write(`${base}/ctrl`,{deviceId:DEV,since:DB.stamp(),beat:DB.stamp()})}
 function startBeat(){clearInterval(beatT);beatT=setInterval(()=>{if(!READONLY)DB.write(`${base}/ctrl/beat`,DB.stamp()).catch(()=>{})},10000)}
+/* ---------- استيراد المحتوى: قارئ وكاتب xlsx بدون مكتبات خارجية، وقارئ CSV ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+/* ملف zip بدون ضغط (stored) */
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  files.forEach(([name,text])=>{const n=enc.encode(name),d=enc.encode(text),crc=crc32(d),lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,n.length,true);
+    parts.push(new Uint8Array(lh.buffer),n,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,n.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),n);off+=30+n.length+d.length});
+  const cdLen=cd.reduce((a,x)=>a+x.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdLen,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder();let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('الملف مو بصيغة Excel (xlsx)');
+  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out={};
+  for(let k=0;k<n;k++){const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=dec.decode(u8.subarray(p+46,p+46+nl));
+    const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csz);
+    out[name]={meth,raw};p+=46+nl+xl+cl}
+  const get=async name=>{const f=out[name];if(!f)return null;let b=f.raw;
+    if(f.meth===8){const s=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));b=new Uint8Array(await new Response(s).arrayBuffer())}
+    return dec.decode(b)};
+  return {names:Object.keys(out),get}}
+const colIdx=r=>{const m=String(r||'').match(/^[A-Z]+/);if(!m)return -1;let n=0;for(const ch of m[0])n=n*26+ch.charCodeAt(0)-64;return n-1};
+async function readXlsx(buf){const z=await unzip(buf),xml=s=>new DOMParser().parseFromString(s,'application/xml'),txt=el=>[...el.getElementsByTagName('t')].map(t=>t.textContent).join('');
+  const ssx=await z.get('xl/sharedStrings.xml'),ss=ssx?[...xml(ssx).getElementsByTagName('si')].map(txt):[];
+  /* نختار ورقة اسمها «المحتوى»، وإلا أول ورقة */
+  let path='xl/worksheets/sheet1.xml';const wb=await z.get('xl/workbook.xml'),rels=await z.get('xl/_rels/workbook.xml.rels');
+  if(wb&&rels){const sh=[...xml(wb).getElementsByTagName('sheet')],pick=sh.find(s=>normAr(s.getAttribute('name'))==='المحتوي')||sh[0];
+    if(pick){const rid=pick.getAttribute('r:id')||pick.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),rel=[...xml(rels).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);
+      if(rel){const t=rel.getAttribute('Target');path=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')}}}
+  const sx=await z.get(path);if(!sx)throw new Error('ما لقيت ورقة بيانات في الملف');
+  return [...xml(sx).getElementsByTagName('row')].map(r=>{const row=[];[...r.getElementsByTagName('c')].forEach((c,k)=>{const i=colIdx(c.getAttribute('r'));const t=c.getAttribute('t'),vv=c.getElementsByTagName('v')[0];
+    const val=t==='s'?ss[+(vv&&vv.textContent)]||'':t==='inlineStr'?txt(c):t==='b'?(vv&&vv.textContent==='1'?'نعم':'لا'):(vv?vv.textContent:'');row[i<0?k:i]=val});return Array.from(row,x=>x==null?'':String(x))})}
+function readCsv(text){text=text.replace(/^\uFEFF/,'');const first=text.split(/\r?\n/)[0]||'',cnt=ch=>first.split(ch).length;
+  const dl=[',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0],rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===dl){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+const decodeText=buf=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1256').decode(buf)}};
+const IMP_COLS=['النوع','الفئة','الصعوبة','الجائزة','السؤال','الإجابة','تفاصيل'];
+const IMP_SAMPLE=[IMP_COLS,
+  ['مزاد','تاريخ','متوسط','400','في أي سنة هجرية كانت غزوة بدر؟','السنة الثانية',''],
+  ['مزاد','علوم','سهل','300','ما أقرب كوكب إلى الشمس؟','عطارد',''],
+  ['من أنا','رحالة','متوسط','','','ابن بطوطة','ولد في طنجة | قضى قرابة ثلاثين سنة في الترحال | زار الهند والصين | كتابه تحفة النظار'],
+  ['رتّب','جغرافيا','صعب','','رتّب الدول من الأكبر مساحة إلى الأصغر','','السعودية | مصر | عُمان | الإمارات | الكويت'],
+  ['أقرب رقم','عام','سهل','','كم عدد أيام السنة الهجرية تقريبًا؟','354',''],
+  ['فيديو','عام','سهل','','وش لون السيارة اللي مرت؟','أحمر','https://example.com/clip.mp4'],
+  ['صورة مترابطة','معالم','متوسط','','','مكة المكرمة','https://example.com/1.jpg | https://example.com/2.jpg | https://example.com/3.jpg'],
+  ['ولا كلمة','','','','قهوة','','']];
+const IMP_HELP=[['النوع','الأعمدة المطلوبة'],
+  ['مزاد','السؤال، الإجابة، الجائزة (إذا فاضية: سهل 300، متوسط 400، صعب 500)'],
+  ['من أنا','الإجابة = اسم الشخصية، تفاصيل = التلميحات بالترتيب مفصولة بـ |'],
+  ['رتّب','السؤال، تفاصيل = العناصر بترتيبها الصحيح مفصولة بـ | (من 2 إلى 5)'],
+  ['أقرب رقم','السؤال، الإجابة = الرقم الصحيح'],
+  ['فيديو','السؤال، الإجابة، تفاصيل = رابط المقطع (mp4 أو يوتيوب)'],
+  ['صورة مترابطة','الإجابة = الرابط بين الصور، تفاصيل = روابط الصور بترتيب كشفها مفصولة بـ | (حتى 5)'],
+  ['ولا كلمة','السؤال = الكلمة'],
+  ['الفئة والصعوبة','لكل صف (اختيارية). الصعوبة: سهل أو متوسط أو صعب. البرنامج يقدر يسحب حسبها.']];
+function xlsxBlob(sheets){const esX=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=i=>String.fromCharCode(65+i);
+  const sheetXml=(rows,widths)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>v===''?'':`<c r="${col(ci)}${ri+1}" t="inlineStr"><is><t xml:space="preserve">${esX(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${esX(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`],
+    ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows,s.widths)])];
+  return zipStore(files)}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function downloadTemplate(kind){
+  if(kind==='csv'){const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;saveBlob(new Blob(['\uFEFF'+IMP_SAMPLE.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'souq-content-template.csv');return}
+  saveBlob(xlsxBlob([{name:'المحتوى',rows:IMP_SAMPLE,widths:[14,14,10,9,48,22,60]},{name:'طريقة التعبئة',rows:IMP_HELP,widths:[16,90]}]),'souq-content-template.xlsx')}
+/* تحويل الصفوف إلى محتوى */
+const impType=v=>{const n=normAr(v).replace(/[^\u0621-\u064A]/g,'');if(!n)return null;
+  if(n.includes('ولاكلم')||n==='كلمه')return 'wl';if(n.includes('مزاد')||n==='سوال')return 'q';if(n.includes('منانا')||n.includes('شخصي'))return 'who';
+  if(n.includes('رتب')||n.includes('ترتيب'))return 'ord';if(n.includes('رقم'))return 'num';if(n.includes('فيديو')||n.includes('مقطع')||n.includes('ركز'))return 'vid';if(n.includes('صور'))return 'img';return null};
+const impDiff=v=>{const n=normAr(v).toLowerCase();return !n?'':/سهل|easy|^1$/.test(n)?'سهل':/صعب|hard|^3$/.test(n)?'صعب':/متوسط|medium|^2$/.test(n)?'متوسط':''};
+const splitList=v=>String(v||'').split(/\s*[|\n]\s*/).map(x=>x.trim()).filter(Boolean);
+function parseRows(rows){const out={q:[],who:[],ord:[],num:[],vid:[],img:[],wl:[]},bad=[];
+  let hi=rows.findIndex(r=>r.some(c=>normAr(c)==='النوع'));if(hi<0)throw new Error('ما لقيت صف العناوين. لازم يكون فيه عمود اسمه «النوع» مثل القالب');
+  const H=rows[hi].map(c=>normAr(c)),ix=name=>H.indexOf(normAr(name)),col={t:ix('النوع'),c:ix('الفئة'),d:ix('الصعوبة'),p:ix('الجائزة'),q:ix('السؤال'),a:ix('الإجابة'),x:ix('تفاصيل')};
+  rows.slice(hi+1).forEach((r,k)=>{const g=c=>c>=0?String(r[c]??'').trim():'',line=hi+k+2;if(!r.some(c=>String(c||'').trim()))return;
+    const ty=impType(g(col.t));if(!ty){bad.push(`صف ${line}: النوع «${g(col.t)||'فاضي'}» غير معروف`);return}
+    const c=g(col.c),d=impDiff(g(col.d)),q=g(col.q),a=g(col.a),x=g(col.x)+(col.x>=0?r.slice(col.x+1).map(v=>String(v||'').trim()).filter(Boolean).map(v=>' | '+v).join(''):'');
+    if(ty==='q'){if(!q||!a)return bad.push(`صف ${line}: سؤال المزاد يحتاج السؤال والإجابة`);const dd=d||'متوسط',pr=+latin(g(col.p)).replace(/[^\d.]/g,'');out.q.push({c,d:dd,p:pr>0?pr:{'سهل':300,'متوسط':400,'صعب':500}[dd],q,a})}
+    else if(ty==='who'){const hs=splitList(x);if(!a||hs.length<2)return bad.push(`صف ${line}: «من أنا» يحتاج الاسم في الإجابة وتلميحين على الأقل في تفاصيل`);out.who.push({c,d,name:a,hints:hs.join('\n')})}
+    else if(ty==='ord'){const o=splitList(x);if(!q||o.length<2)return bad.push(`صف ${line}: «رتّب» يحتاج السؤال وعنصرين على الأقل في تفاصيل`);if(o.length>5)bad.push(`صف ${line}: «رتّب» فيه أكثر من 5 عناصر، أخذت أول 5`);out.ord.push({c,d,q,o:o.slice(0,5)})}
+    else if(ty==='num'){const n=latin(a).replace(/[^\d.\-]/g,'');if(!q||n===''||isNaN(+n))return bad.push(`صف ${line}: «أقرب رقم» يحتاج السؤال ورقم في الإجابة`);out.num.push({c,d,q,n})}
+    else if(ty==='vid'){const url=splitList(x)[0]||'';if(!q)return bad.push(`صف ${line}: «فيديو» يحتاج السؤال`);out.vid.push({c,d,url,q,a})}
+    else if(ty==='img'){const im=splitList(x).slice(0,5);if(!a||!im.length)return bad.push(`صف ${line}: «صورة مترابطة» تحتاج الإجابة ورابط صورة على الأقل`);while(im.length<5)im.push('');out.img.push({c,d,imgs:im,a})}
+    else if(ty==='wl'){const w=q||a;if(!w)return bad.push(`صف ${line}: «ولا كلمة» تحتاج الكلمة في عمود السؤال`);out.wl.push(w)}});
+  return {out,bad}}
+async function importFile(f){const box=$('#impR');if(!f||!box)return;box.innerHTML='<p class="note">جاري القراءة…</p>';
+  try{const buf=await f.arrayBuffer(),isX=/\.xlsx$/i.test(f.name)||new Uint8Array(buf.slice(0,2)).join()==='80,75';
+    if(/\.xls$/i.test(f.name))throw new Error('صيغة xls القديمة غير مدعومة. احفظ الملف بصيغة xlsx أو CSV');
+    const rows=isX?await readXlsx(buf):readCsv(decodeText(buf)),{out,bad}=parseRows(rows),rep=$('#impM')&&$('#impM').value==='rep'&&!progStarted();
+    const key={q:r=>normAr(r.q),who:r=>normAr(r.name),ord:r=>normAr(r.q),num:r=>normAr(r.q),vid:r=>r.url||normAr(r.q),img:r=>normAr(r.a)+'|'+(r.imgs[0]||'')};
+    const add=(list,rows,kf)=>{const seen=new Set(list.map(kf));let n=0,dup=0;rows.forEach(r=>{const k=kf(r);if(seen.has(k)){dup++;return}seen.add(k);list.push(r);n++});return [n,dup]};
+    const names={q:'سؤال مزاد',who:'شخصية «من أنا»',ord:'سؤال «رتّب»',num:'سؤال «أقرب رقم»',vid:'مقطع',img:'جولة صور',wl:'كلمة «ولا كلمة»'},rep1=[];let dups=0;
+    if(out.q.length){if(rep)bDraft=bDraft.filter(b=>b._o!=null&&usedBank().has(b._o));const [n,d]=add(bDraft,out.q,key.q);dups+=d;rep1.push(n+' '+names.q)}
+    CONTENT_MODES.forEach(md=>{if(!out[md].length)return;if(rep)cDraft[md]=[];const [n,d]=add(cDraft[md],out[md],key[md]);dups+=d;rep1.push(n+' '+names[md])});
+    if(out.wl.length){const ta=$('#sw'),cur=rep?[]:ta.value.split(/[،,\n]/).map(x=>x.trim()).filter(Boolean),seen=new Set(cur.map(normAr));let n=0;
+      out.wl.forEach(w=>{if(seen.has(normAr(w))){dups++;return}seen.add(normAr(w));cur.push(w);n++});ta.value=cur.join('، ');rep1.push(n+' '+names.wl)}
+    drawBank();drawContent();drawProg();
+    box.innerHTML=`<div class="psum"><div class="okk">${rep1.length?'تمت إضافة: '+esc(rep1.join('، ')):'ما فيه شي جديد للإضافة'}</div>${dups?`<div>تجاهلت ${dups} مكرر موجود من قبل.</div>`:''}
+      ${bad.length?`<ul>${bad.slice(0,8).map(b=>`<li>${esc(b)}</li>`).join('')}${bad.length>8?`<li>و${bad.length-8} ملاحظات ثانية</li>`:''}</ul>`:''}<div class="note">راجع المحتوى تحت، ثم اضغط «حفظ» عشان يعتمد.</div></div>`}
+  catch(e){box.innerHTML=`<div class="psum"><ul><li>${esc(e.message||String(e))}</li></ul></div>`}}
+const usedBank=()=>new Set(Object.values(S.st||{}).filter(x=>x&&x.bids&&x.bi!=null).map(x=>x.bi));
+
 /* ---------- القالب وفهرس الجلسات ----------
    souqTpl/{uid}/{tplId}  = {name, updatedAt, s: JSON(tplOf)}    القالب: الأسئلة والكلمات ومحتوى الفقرات والبرنامج
    souqUser/{uid}/sessions/{code} = {name, createdAt, updatedAt, tplId, pos, ended, endedAt}
    souqUser/{uid}/prefs = {archiveDays, autoDel, delDays}
    الجلسة تحمل نسخة عمل من القالب، فتعديل القالب من جلسة ثانية ما يأثر على لعب جارٍ. */
-const tplOf=s=>({bank:s.bank,words:s.words,content:s.content,prog:(s.prog||[]).map(x=>({type:x.type,seg:x.seg,mult:x.mult}))});
+const tplOf=s=>({bank:s.bank,words:s.words,content:s.content,prog:(s.prog||[]).map(x=>({type:x.type,seg:x.seg,mult:x.mult,cat:x.cat||'',diff:x.diff||''}))});
 function applyTpl(s,t){if(!t)return s;if(Array.isArray(t.bank))s.bank=JSON.parse(JSON.stringify(t.bank));if(Array.isArray(t.words))s.words=t.words.slice();
   if(t.content)s.content={...JSON.parse(JSON.stringify(CONTENT0)),...JSON.parse(JSON.stringify(t.content))};
-  if(Array.isArray(t.prog)&&t.prog.length)s.prog=t.prog.map(x=>({id:newId(),type:x.type==='s'?'s':'q',seg:x.type==='s'?+x.seg:null,mult:+x.mult||1}));return s}
+  if(Array.isArray(t.prog)&&t.prog.length)s.prog=t.prog.map(x=>({id:newId(),type:x.type==='s'?'s':'q',seg:x.type==='s'?+x.seg:null,mult:+x.mult||1,cat:x.cat||'',diff:x.diff||''}));return s}
 const parseTpl=v=>{try{return v&&typeof v.s==='string'?JSON.parse(v.s):null}catch(e){return null}};
 function saveTpl(){if(!S.tplId)S.tplId=newId();DB.write(`souqTpl/${DB.uid}/${S.tplId}`,{name:S.tplName||S.name||('قالب '+code),updatedAt:DB.stamp(),s:JSON.stringify(tplOf(S))}).catch(()=>{})}
 const posText=()=>{const m=meta(S.step);return m.k==='lobby'?'الاستعداد':m.k==='end'?'انتهت':m.k==='q'?`السؤال ${m.ord} من ${m.of}`:`الفقرة ${m.ord} من ${m.of}: ${segName(m)}`};
